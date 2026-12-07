@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# install.sh — deploy this repo's trees into $HOME (~/.config, ~/.dsh, ~/.local/bin)
+# install.sh — deploy this repo's trees into $HOME (~/.config, ~/.dsh, ~/.local/bin, ~/ dotfiles)
 #
 # Design notes (why it works the way it does):
 #
@@ -13,8 +13,9 @@
 #   * Backups first, always. Every file we are about to overwrite is saved as
 #     <target>.bak.<unixtime> before being touched. Nothing is deleted.
 #
-#   * One tree = one row. config/ → ~/.config, dsh/ → ~/.dsh, bin/ → ~/.local/bin.
-#     Adding a tree is one line in TREES; see the table below.
+#   * One tree = one row. config/ → ~/.config, dsh/ → ~/.dsh, bin/ → ~/.local/bin,
+#     home/ → ~/ (top-level dotfiles such as .bashrc). Adding a tree is one line in
+#     TREES; see the table below.
 #
 #   * Symlinks are rebuilt, not copied. The remaining theme-following symlink in
 #     config/ (btop) points into ~/.local/state/omarchy/current/theme/, which
@@ -254,10 +255,12 @@ fi
 #   dsh/    → ~/.dsh         mirrors ~/.dsh, so the profile's relative
 #                            `link:../../plugins/...` specs resolve after deploy
 #   bin/    → ~/.local/bin   always executable
+#   home/   → ~/             top-level dotfiles (.bashrc, .bash_profile, .XCompose)
 TREES=(
   "config|$DEST_CONFIG|deploy_config_file"
   "dsh|$HOME/.dsh|deploy_plain_file"
   "bin|$HOME/.local/bin|deploy_executable_file"
+  "home|$HOME|deploy_home_file"
 )
 
 backup_file() {
@@ -327,6 +330,19 @@ deploy_executable_file() {
   local src="$1" rel="$2"
   if deploy_copy "$src" "$HOME/.local/bin/$rel" yes; then
     $DRY_RUN && printf '%s    would deploy:%s ~/.local/bin/%s\n' "$C_DIM" "$C_RESET" "$rel"
+    return 0
+  fi
+  return 1
+}
+
+# Home dotfiles deploy straight into $HOME. They get their own tree because a
+# top-level dotfile has nowhere else to live; contents are copied verbatim, so a
+# captured file must stay portable (no absolute home paths) and must not carry
+# secrets or a real identity -- see AGENTS.md.
+deploy_home_file() {
+  local src="$1" rel="$2"
+  if deploy_copy "$src" "$HOME/$rel"; then
+    $DRY_RUN && printf '%s    would deploy:%s ~/%s\n' "$C_DIM" "$C_RESET" "$rel"
     return 0
   fi
   return 1

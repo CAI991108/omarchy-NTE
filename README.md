@@ -194,9 +194,9 @@ omarchy pkg aur add catppuccin-fcitx5-git
 > ⚠️ **在已经配置好的机器上不要裸跑 `./install.sh`。** 本仓库是从本机抓取的快照，全量部署会把
 > 快照写回 live：`~/.config/git/config` 的 `[user]` / `[credential]` 会被去掉（丢 git 身份），
 > `fontconfig/fonts.conf` 会把 monospace 指向本机没装的 `CaskaydiaMono Nerd Font`，
-> `mimeapps.list` 会覆盖应用自动追加的关联，另外还会装上 lazydocker 配置、`dsh/README.md`
-> 和 `bin/dsh-doctor`。**新机器**上全量部署才是预期用法；在已配置的机器上请先 `--dry-run`，
-> 或只跑需要的子集（如 `--wallpapers-only`）。
+> `mimeapps.list` 会覆盖应用自动追加的关联，`~/.XCompose` 里的姓名/邮箱会被换成占位符，
+> 另外还会装上 lazydocker 配置、`dsh/README.md` 和 `bin/dsh-doctor`。**新机器**上全量部署才是
+> 预期用法；在已配置的机器上请先 `--dry-run`，或只跑需要的子集（如 `--wallpapers-only`）。
 
 **换机器**（台式机 / 另一台笔记本）请照 [`docs/new-machine.md`](docs/new-machine.md)：
 装什么包、哪些配置能直接部署、哪些机器相关的要重建、以及手动手册。
@@ -269,6 +269,7 @@ systemctl --user restart app-org.fcitx.Fcitx5@autostart.service
 omarchy-NTE/
 ├── install.sh                       # 复制式部署：先备份、幂等、支持 --dry-run / --wallpapers / --wallpapers-only
 ├── assets/                          # README 用的压缩预览图（assets/dsh/ 是 DSH 截图）
+├── home/                            # 镜像 ~/ 的顶层点文件（.bashrc / .bash_profile / .XCompose）
 ├── config/                          # 镜像 ~/.config（只含用户改动）
 │   ├── hypr/ alacritty/ ghostty/ kitty/ btop/
 │   ├── fcitx5/                      # 输入法（Theme / Font 在这里）

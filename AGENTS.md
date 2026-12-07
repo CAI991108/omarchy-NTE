@@ -1,9 +1,10 @@
 # AGENTS.md
 
 Agent-facing notes for `omarchy-NTE` — a personal Omarchy (Arch + Hyprland) desktop
-configuration. The tracked content is three **trees**, each mirroring one directory in
-`$HOME`: `config/` → `~/.config`, `dsh/` → `~/.dsh`, `bin/` → `~/.local/bin`. Plus
-`install.sh` and the package lists under `packages/`.
+configuration. The tracked content is four **trees**, each mirroring one directory in
+`$HOME`: `config/` → `~/.config`, `dsh/` → `~/.dsh`, `bin/` → `~/.local/bin`, and
+`home/` → `~/` for top-level dotfiles. Plus `install.sh` and the package lists under
+`packages/`.
 
 `main` tracks the 4.0 machine. The 3.8 machine is still current somewhere, so the 3.8 line is a long-lived branch `legacy/3.8` (the tag `omarchy-3.8.2` is the cut-day snapshot). Fixes for that machine go on `legacy/3.8` only; nothing is merged across the cut.
 4.0 replaced the Hyprland `.conf` files with Lua, `waybar`/`mako`/`walker`/`hypridle`
@@ -22,8 +23,9 @@ overwrite files inside the repo (re-verified on 4.0's `/usr/bin/omarchy-refresh-
 this machine, so a full deploy writes snapshot values over newer live state: it strips
 the `[user]`/`[credential]` sections out of `~/.config/git/config`, points fontconfig's
 monospace at the uninstalled `CaskaydiaMono Nerd Font`, replaces `mimeapps.list`
-(losing auto-added rows), and installs the repo-only `lazydocker/config.yml`,
-`dsh/README.md` and `bin/dsh-doctor`. Run `--dry-run` first, or deploy only the subset
+(losing auto-added rows), installs the repo-only `lazydocker/config.yml`,
+`dsh/README.md` and `bin/dsh-doctor`, and overwrites `~/.XCompose` with the placeholder
+identity. Run `--dry-run` first, or deploy only the subset
 you need (`--wallpapers-only`, `--dsh-deps`, …). A **fresh** machine is the case where a
 full deploy is the intended path.
 
@@ -55,6 +57,11 @@ deployment copy-only.
 **Secrets never enter the repo.** `~/.config/mihomo/config.yaml` (the Clash subscription
 and controller secret, mode 600) is deliberately untracked even though no shipped
 template exists for it; `bin/clash-vpn` reads the secret from there at runtime.
+
+**Home dotfiles are captured sanitised.** `home/` holds `~/.bashrc`, `~/.bash_profile` and
+`~/.XCompose`. `~/.XCompose` identifies the user, so the repo copy carries placeholders
+(`Your Name` / `you@example.com`); the real values stay on the machine only, so
+`--dry-run` keeps listing `~/.XCompose` on the capture machine.
 
 ## Capture convention: no absolute home paths
 

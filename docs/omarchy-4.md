@@ -49,6 +49,8 @@ git ls-tree -r --name-only omarchy-3.8.2 -- config | \
 
 **不要抓**：`git/config`（live 里有 `[user]` / `[credential]`，公开仓库会泄露身份；仓库版是刻意剥掉这两段的）、`monitors.lua`（分辨率/缩放是机器属性）、模板自带的 `hyprland.lua`/`input.lua`/`looknfeel.lua`/`autostart.lua`、`extensions/omarchy-menu.jsonc`（与默认一致时）。
 
+家目录点文件（`~/.bashrc`、`~/.bash_profile`、`~/.XCompose`）放在 `home/` 树；`~/.XCompose` 的身份行必须用占位符，真实姓名/邮箱只留本机（见 `AGENTS.md`）。
+
 ## 3. `.conf` → `.lua` 对照
 
 | 旧 | 新 |
