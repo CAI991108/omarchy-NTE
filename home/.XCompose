@@ -1,0 +1,8 @@
+# Run omarchy-restart-xcompose to apply changes
+
+# Include fast emoji access
+include "/usr/share/omarchy/default/xcompose"
+
+# Identification — 仓库里是占位符（不存真实身份）；部署后改成你自己的名字/邮箱。
+<Multi_key> <space> <n> : "Your Name"
+<Multi_key> <space> <e> : "you@example.com"

@@ -1,7 +1,7 @@
 # 新机器：装什么、改什么
 
 在另一台台式机 / 笔记本上装 Omarchy 后，照这份清单把本机的软件与自定义补齐。
-**这是清单，不是一键脚本**：能自动的都在 `config/`、`dsh/`、`bin/`（`install.sh` 部署）；
+**这是清单，不是一键脚本**：能自动的都在 `config/`、`dsh/`、`bin/`、`home/`（`install.sh` 部署）；
 机器相关和带密钥的部分在 §3.2，只能手工重建或搬运。
 
 基线（2026-12-07 抓取，`main`）：ASUS ROG Zephyrus M16 · Omarchy edge `4.0.0.r8269` ·
@@ -109,7 +109,7 @@ intel_lpmd / limine-snapper-sync / systemd-*）属于 Omarchy 或硬件默认。
 
 ### 3.1 本仓已收录，部署即可
 
-`install.sh` 会把这三棵树拷到 `$HOME`（先备份、幂等）。**先看 [`AGENTS.md`](../AGENTS.md)
+`install.sh` 会把四棵树拷到 `$HOME`（先备份、幂等）。**先看 [`AGENTS.md`](../AGENTS.md)
 的警告**：不要在这台已经配置好的机器上裸跑；新机器上也不要无条件全量，先 `--dry-run`。
 
 | 树 | 内容 |
@@ -117,6 +117,7 @@ intel_lpmd / limine-snapper-sync / systemd-*）属于 Omarchy 或硬件默认。
 | `config/` | 终端四件套（foot / kitty / ghostty / alacritty，字号 10）、fcitx5（Rime + 默认中文）、bar 布局（`omarchy/shell.json`）、键位（`hypr/bindings.lua`）、菜单扩展（`omarchy/extensions/omarchy-menu.jsonc`，含 voxtype 与主题选择器）、About/屏保字画（`omarchy/branding/`）、Hyprland sunset、mise、systemd user 单元（dsh-web / dsh-wakatime / voxtype-idle）、lazydocker、herdr、git（剥掉身份段）、mimeapps、chromium flags、btop 主题链接 |
 | `dsh/` | DSH profile（`profiles/web`）+ 两个本地插件（brand-cover、effort-slider） |
 | `bin/` | `dsh-web-open`、`dsh-doctor`、`dsh-wakatime`、`voxtype-ctl`、`clash-vpn`、`cuhk-vpn`、`cliamp-bilibili`、`cliamp-sync-bilibili`、`kimi` |
+| `home/` | `~/.bashrc`（whisper 探针、pokemon）、`~/.bash_profile`、`~/.XCompose`（**姓名/邮箱是占位符**，部署后自己改） |
 
 部署后**必须重设 git 身份**（仓库里的 `config/git/config` 刻意没有 `[user]`/`[credential]` 段）。
 
@@ -139,7 +140,6 @@ intel_lpmd / limine-snapper-sync / systemd-*）属于 Omarchy 或硬件默认。
 | SSH 授权公钥 | `~/.ssh/authorized_keys` | 从旧机器/密码管理器搬 |
 | DNS / resolved | `/etc/systemd/resolved.conf`（本机没有 `20-omarchy-dns.conf`） | 用 `omarchy-dns` 重设，或照旧机器内容写 |
 | 防火墙 / sshd | `/etc/ufw/{user,user6}.rules`、`/etc/ssh/sshd_config.d/*.conf` | ledger `topics/ssh-lan/`；`ufw` 规则按需重加 |
-| 家目录点文件 | `~/.bashrc`（`machine-changes whisper`、`pokemon-colorscripts`）、`~/.bash_profile`、`~/.XCompose` | 手工搬；**这三份不在本仓** |
 | nvim 用户配置 | `~/.config/nvim/`（Omarchy 的 `omarchy-nvim` 包提供基线） | `topics/nvim-lint/` 的 recipe + 旧机器内容 |
 | hyprmoncfg 插件本体 | `~/.config/omarchy/plugins/crmne.hyprmoncfg`（git clone） | `omarchy plugin add`/重新 clone；本仓只跟踪作者自己的 `zcai.voxtype` |
 
@@ -186,8 +186,9 @@ intel_lpmd / limine-snapper-sync / systemd-*）属于 Omarchy 或硬件默认。
    `--needed` 会跳过；先 `less` 过一遍，去掉 §2.2 标「可跳过」和不适用的硬件包）。
 3. AUR：`yay -S hyprmoncfg-bin mihomo-bin metacubexd-bin pokemon-colorscripts-git`。
 4. VS Code 扩展：`xargs -n1 code --install-extension < packages/vscode-extensions.txt`。
-5. 克隆本仓到 `~/omarchy-NTE`，`./install.sh --dry-run` 逐项确认后部署。
-6. 重设 git 身份 + `gh auth login`；跑一次 `./install.sh --dry-run`，确认 `git/config` 已不列。
+5. 克隆本仓到 `~/omarchy-NTE`，`./install.sh --dry-run` 逐项确认后部署（含 `home/` 的点文件）。
+6. 把 `~/.XCompose` 里的 `Your Name` / `you@example.com` 改成自己的，再 `omarchy-restart-xcompose`；
+   重设 git 身份 + `gh auth login`；跑一次 `./install.sh --dry-run`，确认 `git/config` 与 `.XCompose` 已不列。
 7. `./install.sh --dsh-deps` → `dsh` 登录 → `bin/dsh-doctor` 全绿。
 8. WakaTime key → `systemctl --user enable --now dsh-wakatime.timer`。
 9. VPN：`cuhk-vpn` 首次输入账号；Clash 放好 `~/.config/mihomo/config.yaml` 后 `clash-vpn on`。
@@ -215,6 +216,7 @@ intel_lpmd / limine-snapper-sync / systemd-*）属于 Omarchy 或硬件默认。
 - **别裸跑 `./install.sh`**：仓库是快照，全量部署会覆盖 live。详见 [`AGENTS.md`](../AGENTS.md)
   顶部警告；先 `--dry-run`，再决定。
 - **git 身份**：仓库里的 `git/config` 没有 `[user]`/`[credential]`，部署后必须重设。
+- **`~/.XCompose`**：仓库里身份行是占位符；在这台机器上裸部署会把真实姓名/邮箱覆盖掉。
 - **`/boot` 与 limine**：`/boot` 是 2G ESP，容易满；limine 菜单与 ESP 的急救见 ledger `boot-repair`。
 - **音频插拔静音**：3.5mm 插拔后扬声器可能永久静音，见 ledger `topics/audio-route-mute/`。
 - **HDR / DP 链路**：外接屏 HDR 切换有已知的链路失败记录，见 ledger `docs/notes/hdr-toggle-dp1-link-failure.md`。
