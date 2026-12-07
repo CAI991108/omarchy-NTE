@@ -27,6 +27,9 @@
   // Example: replace the default About action by reusing the same id. Existing
   // fields are kept unless overridden.
   // "about": {"icon":"","label":"About","action":"omarchy-launch-or-focus-tui \"zsh -c 'fastfetch; read -k 1'\""},
+  // 主题选择器：打开前先把隐藏的卡片裁掉，免得缓存重建后又冒出 19 张
+  // （见 topics/omarchy-themes/；仓库搬家时这条 action 路径也要跟着改）
+  "appearance.theme": { "icon": "󰸌", "label": "Theme", "aliases": ["theme", "themes"], "action": "bash ~/文档/deepseek-harness/default-workspace/topics/omarchy-themes/theme-picker.sh" },
   // 语音听写：按需启停 + 模型选择（见 topics/voxtype/）
   "voxtype": { "icon": "󰍬", "label": "Voxtype", "description": "语音听写" },
   "voxtype.toggle": { "icon": "󰐊", "label": "启动 / 停止", "action": "~/.local/bin/voxtype-ctl toggle", "description": "按需启动或停止听写服务" },

@@ -198,6 +198,9 @@ omarchy pkg aur add catppuccin-fcitx5-git
 > 和 `bin/dsh-doctor`。**新机器**上全量部署才是预期用法；在已配置的机器上请先 `--dry-run`，
 > 或只跑需要的子集（如 `--wallpapers-only`）。
 
+**换机器**（台式机 / 另一台笔记本）请照 [`docs/new-machine.md`](docs/new-machine.md)：
+装什么包、哪些配置能直接部署、哪些机器相关的要重建、以及手动手册。
+
 <details>
 <summary><b><code>install.sh</code> 的行为（点击展开）</b></summary>
 
