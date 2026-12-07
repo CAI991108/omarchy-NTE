@@ -1,4 +1,4 @@
-# ~/.config 抓取清点（2026-11-16 重抓时生成）
+# ~/.config 抓取清点（2026-12-07 重抓时生成）
 #
 # 判定：抓取 = 仓库跟踪了该目录/文件；排除 = 未跟踪（运行时状态、浏览器 profile，
 # 或按判据与官方模板一致而丢弃）。判据见 AGENTS.md。本表是快照，不是权威清单。
@@ -10,36 +10,39 @@ alacritty                         4.0K    抓取
 autostart                         12K     排除
 BraveSoftware                     48K     排除
 btop                              16K     抓取
-chromium                          945M    排除
+chromium                          1.4G    排除
 chromium-flags.conf               4.0K    抓取
 chromium-headless                 230M    排除
 cliamp                            1.2M    排除
-Code                              325M    排除
+Code                              309M    排除
 crossnote                         0       排除
 dconf                             4.0K    排除
 fcitx                             4.0K    排除
 fcitx5                            136K    抓取
+folio                             4.0K    排除
 fontconfig                        12K     抓取
-foot                              4.0K    排除
+foot                              4.0K    抓取
 gh                                8.0K    排除
 ghostty                           4.0K    抓取
 git                               4.0K    抓取
+gliff                             4.0K    排除
 google-chrome                     8.0K    排除
 google-chrome-beta                8.0K    排除
 google-chrome-unstable            8.0K    排除
 gtk-3.0                           0       排除
 gtk-4.0                           4.0K    排除
-herdr                             268K    抓取
+herdr                             412K    抓取
 hype                              4.0K    排除
-hypr                              60K     抓取
+hypr                              64K     抓取
 hyprland-mimeapps.list            4.0K    排除
 hyprland-preview-share-picker     4.0K    排除
-hyprmoncfg                        16K     排除
+hyprmoncfg                        28K     排除
 ibus                              8.0K    排除
 imv                               4.0K    排除
 kitty                             4.0K    抓取
 lazygit                           0       排除
-libreoffice                       1.4M    排除
+libreoffice                       1.8M    排除
+matplotlib                        0       排除
 microsoft-edge                    8.0K    排除
 microsoft-edge-dev                8.0K    排除
 mihomo                            232K    排除
@@ -49,16 +52,17 @@ mozc                              400K    排除
 mpv                               0       排除
 nautilus                          0       排除
 nvim                              112K    排除
-obsidian                          2.1M    排除
+obsidian                          36M     排除
 omacom                            4.0K    排除
 Omacom                            4.0K    排除
-omarchy                           60M     抓取
+omarchy                           158M    抓取
 opencode                          8.0K    排除
 Pinta                             44K     排除
 procps                            0       排除
 pulse                             8.0K    排除
+qtengine                          4.0K    排除
 starship.toml                     4.0K    排除
-systemd                           68K     抓取
+systemd                           80K     抓取
 tmux                              8.0K    排除
 user-dirs.dirs                    4.0K    排除
 user-dirs.locale                  4.0K    排除

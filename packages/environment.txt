@@ -4,14 +4,15 @@
 # 注意：主机名被刻意隐去 —— 本仓库是公开的，主机名属于可识别个人的信息。
 
 hostname: <已隐去，见本机 `hostname`>
-omarchy: 4.0.0.r7600.g6194f46-1
-kernel: 7.2.15-2-omarchy
+omarchy: 4.0.0.r8269.g94a8c3c-1
+kernel: 7.3.5.arch1-1（已装；运行中 7.2.15-5-omarchy，待重启）
 fs(/): btrfs
 theme: Catppuccin
 fcitx5: 5.1.23
-生成时间: 2026-11-16T12:35:26+08:00
+gpu: NVIDIA GeForce RTX 4060 Laptop GPU · 驱动 615.78.08（nvidia-open-dkms）
+生成时间: 2026-12-07T19:41:32+08:00
 
-# 硬件：Lenovo ThinkPad T460（型号本身没有隐私，但主机名含此信息）
+# 硬件：ASUS ROG Zephyrus M16（型号本身没有隐私，但主机名含此信息）
 
 # 包清单例外（本机有、但按决定不纳入 pacman-explicit.txt）：
 #   （暂无；2026-11-16 重抓时此前记录的 usbmuxd 已不在本机）

@@ -4,7 +4,7 @@
   "dependencies": {
     "@local/dsh-brand-cover": "link:../../plugins/dsh-brand-cover",
     "@local/dsh-effort-slider": "link:../../plugins/dsh-effort-slider",
-    "dsh-better-sidebar": "^0.28.0",
+    "dsh-better-sidebar": "^0.32.1",
     "dsh-cost-meter": "^1.9.3",
     "dsh-mattpocock-skills-deck": "1.9.0-beta.4",
     "omaseek-music": "^0.2.6",

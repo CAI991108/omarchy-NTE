@@ -98,3 +98,6 @@ window_title = "{hostname}: {workspace}"
 
 [ui.toast]
 delivery = "system"
+
+[update]
+version_check = false
