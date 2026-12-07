@@ -10,6 +10,8 @@ configuration. The tracked content is three **trees**, each mirroring one direct
 with one Quickshell process, and moved theme state to `~/.local/state/omarchy/current/`.
 `docs/omarchy-4.md` holds the mapping and the capture procedure; `docs/adr/0002-omarchy-4-cut.md`
 holds the reasoning.
+`docs/new-machine.md` is the inventory for standing up another machine: packages to add,
+what deploys from this repo, what is machine-specific, and the manual steps.
 
 Deployment is a **copy**, not a symlink: Omarchy's `omarchy-refresh-config` runs
 `cp -f` without `--remove-destination`, so it writes *through* symlinks and would

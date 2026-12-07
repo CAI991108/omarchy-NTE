@@ -17,6 +17,8 @@
 !/docs/adr/
 # 迁移手册要公开：README 与 AGENTS.md 都链接它。
 !/docs/omarchy-4.md
+# 换机清单：README 链接它。
+!/docs/new-machine.md
 
 # ── 🔴 凭据红线：这些文件含 token / 私钥，一旦提交即泄露 ──────
 config/gh/
