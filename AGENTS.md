@@ -11,6 +11,8 @@ configuration. The tracked content is four **trees**, each mirroring one directo
 with one Quickshell process, and moved theme state to `~/.local/state/omarchy/current/`.
 `docs/omarchy-4.md` holds the mapping and the capture procedure; `docs/adr/0002-omarchy-4-cut.md`
 holds the reasoning.
+`docs/install.md` is the full install procedure — package lists, `install.sh` behaviour, wallpapers
+and the repo layout; the root README keeps only the quickstart.
 `docs/new-machine.md` is the inventory for standing up another machine: packages to add,
 what deploys from this repo, what is machine-specific, and the manual steps.
 
@@ -23,8 +25,8 @@ overwrite files inside the repo (re-verified on 4.0's `/usr/bin/omarchy-refresh-
 this machine, so a full deploy writes snapshot values over newer live state: it strips
 the `[user]`/`[credential]` sections out of `~/.config/git/config`, points fontconfig's
 monospace at the uninstalled `CaskaydiaMono Nerd Font`, replaces `mimeapps.list`
-(losing auto-added rows), installs the repo-only `lazydocker/config.yml`,
-`dsh/README.md` and `bin/dsh-doctor`, and overwrites `~/.XCompose` with the placeholder
+(losing auto-added rows), installs the repo-only `lazydocker/config.yml` and
+`bin/dsh-doctor`, and overwrites `~/.XCompose` with the placeholder
 identity. Run `--dry-run` first, or deploy only the subset
 you need (`--wallpapers-only`, `--dsh-deps`, …). A **fresh** machine is the case where a
 full deploy is the intended path.

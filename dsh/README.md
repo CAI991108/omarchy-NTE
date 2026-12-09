@@ -39,13 +39,24 @@ dsh/
 ./install.sh --dsh-deps
 ```
 
-它在部署完成后于 `~/.dsh/profiles/web` 跑 `pnpm install --frozen-lockfile`。
-锁文件与当前 pnpm 配置不匹配（`ERR_PNPM_LOCKFILE_CONFIG_MISMATCH`）时回落到
-`--no-frozen-lockfile` 并明确警告：锁文件被规范化，包版本未变。
+它在部署完成后于 `~/.dsh/profiles/web` 跑 `pnpm install --frozen-lockfile`；
 `--dry-run --dsh-deps` 只打印命令，不联网、不写盘。
 
 > 这是本脚本除壁纸外唯一的联网步骤，且只在显式传 flag 时发生。没带 flag 时手动补一次：
 > `cd ~/.dsh/profiles/web && pnpm install`。
+
+## 复现要点
+
+- **版本**：第三方 bundle 的 peer 依赖要求 DSH `^0.2.2-rc.2`（本机跑 `0.2.2-rc.5`）；
+  patch 层引用的 id（`ui-chat`、`ui-theme`、`permission`…）全部存在。
+- **路径相对**：两个本地插件用 `link:../../plugins/...`，在仓库内和部署到 `~/.dsh` 都成立。
+- **依赖可复现**：`pnpm-lock.yaml` 锁住整棵依赖树。锁文件与当前 pnpm 配置不匹配
+  （`ERR_PNPM_LOCKFILE_CONFIG_MISMATCH`）时回落到 `--no-frozen-lockfile` 并明确警告：
+  锁文件被规范化，包版本未变。
+- **一个补丁**：`patches/omaseek-pixel@0.2.2.patch` 由 `pnpm-workspace.yaml` 的
+  `patchedDependencies` 应用。
+- **Windows 桌面版同样可用**：profile 名从 `web` 换成 `desktop`、装一次依赖即可——
+  这些插件都是纯客户端模块，不依赖 Linux 桌面组件。
 
 ## 静默启动
 

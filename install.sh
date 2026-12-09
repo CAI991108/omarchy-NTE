@@ -23,7 +23,7 @@
 #     following automatically. 3.8.2 kept that state under ~/.config/omarchy/current.
 #
 #   * No sudo. This only writes inside $HOME. Package installation is a separate,
-#     human-reviewed step; see README.md.
+#     human-reviewed step; see docs/install.md.
 #
 #   * Symlink targets are rewritten. The theme-following symlink in config/ points
 #     at a home path recorded at capture time; it is rewritten to the current
@@ -154,7 +154,7 @@ run() {
 
 # Rewrite a symlink target to an absolute path under the current $HOME.
 #
-# The three theme-following symlinks in config/ are stored as "$HOME/.config/..."
+# The theme-following symlinks in config/ are stored as "$HOME/.config/..."
 # so the repo never records a real username. On deploy they become absolute, which
 # is what a symlink needs in order to resolve. Older captures may instead hold a
 # literal /home/<user> path; both forms are handled.
@@ -637,7 +637,7 @@ step "3. systemd 用户单元"
 
 # The dsh-wakatime timer is enabled only when its doctor passes: the API key lives
 # in ~/.wakatime.cfg, never in this repo. dsh-web.service is deliberately NOT
-# enabled — whether DSH starts with the session is the user's call (README).
+# enabled — whether DSH starts with the session is the user's call (dsh/README.md).
 if command -v systemctl >/dev/null 2>&1; then
   dsh_wakatime_ok=true
   if ! $DRY_RUN && [[ -x $HOME/.local/bin/dsh-wakatime ]]; then
@@ -666,9 +666,9 @@ fi
 step "4. 输入法（fcitx5）"
 
 if command -v fcitx5 >/dev/null 2>&1; then
-  if systemctl --user is-active app-org.fcitx.Fcitx5@autostart.service >/dev/null 2>&1; then
+  if systemctl --user is-active omarchy-fcitx5.service >/dev/null 2>&1; then
     info "  重启 fcitx5 以载入新配置"
-    run systemctl --user restart app-org.fcitx.Fcitx5@autostart.service
+    run systemctl --user restart omarchy-fcitx5.service
     ok "fcitx5 已重启"
   else
     dim "  fcitx5 未在运行，登录后会自动启动"

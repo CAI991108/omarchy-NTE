@@ -19,6 +19,9 @@
 !/docs/omarchy-4.md
 # 换机清单：README 链接它。
 !/docs/new-machine.md
+# 安装步骤与 WakaTime 同步：README 链接它们。
+!/docs/install.md
+!/docs/wakatime.md
 
 # ── 🔴 凭据红线：这些文件含 token / 私钥，一旦提交即泄露 ──────
 config/gh/

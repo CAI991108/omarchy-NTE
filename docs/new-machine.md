@@ -80,8 +80,9 @@ Hyprland + Quickshell · fcitx5 5.1.23 + Rime · 主题 Catppuccin · 终端 foo
 
 ### 2.4 其他安装源
 
-- **mise**：全部来自 Omarchy 的 `/etc/mise/conf.d/omarchy-tools.toml`（node、gh、claude、codex、
-  dsh、kimi、npm 等），**本机没有用户级 mise 配置**，新机器不用手动装；DSH 需要登录（§3.4）。
+- **mise**：工具全部来自 Omarchy 的 `/etc/mise/conf.d/omarchy-tools.toml`（node、gh、claude、codex、
+  dsh、kimi、npm 等）；用户级只有 `~/.config/mise/config.toml` 的 `[settings.upgrade]`（仓库里有，
+  随部署落地），新机器不用手动装；DSH 需要登录（§3.4）。
 - **VS Code 扩展**：55 个，清单在 `packages/vscode-extensions.txt`。批量安装：
   `xargs -n1 code --install-extension < packages/vscode-extensions.txt`
 - **没有** flatpak / cargo / pipx / `npm -g` 装的东西（`~/.cargo/env` 是历史残留）。
@@ -111,6 +112,7 @@ intel_lpmd / limine-snapper-sync / systemd-*）属于 Omarchy 或硬件默认。
 
 `install.sh` 会把四棵树拷到 `$HOME`（先备份、幂等）。**先看 [`AGENTS.md`](../AGENTS.md)
 的警告**：不要在这台已经配置好的机器上裸跑；新机器上也不要无条件全量，先 `--dry-run`。
+完整步骤（软件包、`install.sh` 行为、壁纸）见 [`install.md`](install.md)。
 
 | 树 | 内容 |
 |---|---|
