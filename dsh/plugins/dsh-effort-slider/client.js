@@ -81,34 +81,55 @@ window.__ModuleLoader__.load({
       '.dsh-effort-knob{transition:none}}',
     ].join('');
 
-    /** Model selector inside the composer tool row; this plugin owns the card. */
+    /** Model seat inside the composer tool row; this plugin owns the card. */
     const SLOT = 'conversation.input.model';
 
-    /** Remote calls answer with a RemoteResult envelope { ok, value }. */
-    function unwrap(response) {
-      if (response && typeof response === 'object' && 'ok' in response && 'value' in response) {
-        if (response.ok === false) {
-          const failure = response.error || response.value;
-          throw new Error((failure && (failure.message || failure.code)) || 'remote call failed');
-        }
-        return response.value;
-      }
-      return response;
+    /** RemoteResult envelope: { ok, error, value }. */
+    function failureText(response) {
+      if (!response || response.ok !== false) return '';
+      const failure = response.error || {};
+      return failure.code ? (failure.code + ': ' + failure.message) : (failure.message || 'remote call failed');
     }
 
-    function remoteSession(ctx, sessionId) {
-      const get = (key) => { try { return ctx.get ? ctx.get(key) : undefined; } catch (unavailable) { return undefined; } };
-      const sessions = get('sessions');
-      if (sessions && typeof sessions.scope === 'function' && sessionId) {
+    /*
+     * DSH 0.3 shares one per-session ModelDirectory (ctx.modelDirectories)
+     * between the composer seat and the /model popup: catalog, saved
+     * selection, pending state and errors all live there. The old
+     * remote.session.modelCatalog() was removed in 0.2.3-alpha.3, so this
+     * registration injects the shared directory face instead.
+     */
+    function createFace(ctx) {
+      return function face(sessionId) {
+        let directory = null;
         try {
-          const scoped = sessions.scope(sessionId);
-          const scopedRemote = scoped && (scoped.remote || (scoped.get && scoped.get('remote')));
-          if (scopedRemote && scopedRemote.session) return scopedRemote.session;
-        } catch (unavailable) { /* fall through */ }
-      }
-      const remote = get('remote');
-      if (remote && remote.session) return remote.session;
-      return undefined;
+          directory = ctx.modelDirectories.directoryFor(sessionId);
+        } catch (unavailable) {
+          directory = null;
+        }
+        let available = false;
+        try {
+          const address = ctx.sessions && typeof ctx.sessions.subagentAddress === 'function'
+            ? ctx.sessions.subagentAddress(sessionId)
+            : undefined;
+          available = address === undefined || address.mode === 'continuable';
+        } catch (unavailable) {
+          available = false;
+        }
+        if (!directory) {
+          return {
+            available: false,
+            directory: null,
+            load() {},
+            select() { return Promise.resolve(undefined); },
+          };
+        }
+        return {
+          available: available,
+          directory: directory.store,
+          load() { if (available) directory.load().catch(function () {}); },
+          select(selection) { return available ? directory.select(selection) : Promise.resolve(undefined); },
+        };
+      };
     }
 
     /** Four-stop slider. `efforts` is the model's declared list, in order. */
@@ -142,6 +163,7 @@ window.__ModuleLoader__.load({
       // Drag state lives on the element: a re-render rebuilds every local here,
       // so a closure flag would reset between pointerdown and pointerup.
       function onPointerDown(event) {
+        if (busy) return;
         if (!event.isPrimary) return;
         const el = event.currentTarget;
         el.dataset.dragging = '1';
@@ -163,6 +185,7 @@ window.__ModuleLoader__.load({
         onPick(landed);
       }
       function onKeyDown(event) {
+        if (busy) return;
         if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight' && event.key !== 'Home' && event.key !== 'End') return;
         event.preventDefault();
         let next = shown;
@@ -203,133 +226,155 @@ window.__ModuleLoader__.load({
         h('span', { key: 'label', className: 'dsh-effort-label' }, current ? (current.name || current.id) : ''));
     }
 
-    function createModelCard(ctx) {
+    function createModelCard() {
+      const EMPTY = { current: null, groups: [], failures: [], status: 'idle', pending: null, error: null };
+      const NOOP_STORE = {
+        subscribe() { return function () {}; },
+        getSnapshot() { return EMPTY; },
+      };
+
       return function ModelCard(props) {
+        const directory = props.directory || NOOP_STORE;
+        const available = !!props.available;
+        const locked = !!props.locked;
         const sessionId = props.sessionId;
 
-        // The session's live selection lives in the modelSelection projection;
-        // catalog.default only covers Sessions that never chose.
-        const projected = (() => {
-          try {
-            const raw = props.useProjection ? props.useProjection('modelSelection') : undefined;
-            const snapshot = raw && typeof raw.getSnapshot === 'function' ? raw.getSnapshot() : raw;
-            if (!snapshot) return undefined;
-            return snapshot.next || snapshot.lastUsed || undefined;
-          } catch (unavailable) { return undefined; }
-        })();
+        const subscribe = React.useCallback(function (callback) { return directory.subscribe(callback); }, [directory]);
+        const getSnapshot = React.useCallback(function () { return directory.getSnapshot(); }, [directory]);
+        const state = React.useSyncExternalStore(subscribe, getSnapshot);
 
-        const [catalog, setCatalog] = React.useState(null);
         const [open, setOpen] = React.useState(false);
         const [tab, setTab] = React.useState('main');
-        const [busy, setBusy] = React.useState(false);
         const [error, setError] = React.useState('');
 
-        React.useEffect(() => {
-          const session = remoteSession(ctx, sessionId);
-          let live = true;
-          if (!session || !sessionId) return undefined;
-          Promise.resolve().then(() => session.modelCatalog()).then((response) => {
-            if (!live) return;
-            setCatalog(unwrap(response));
-          }).catch((failure) => {
-            if (live) setError(String((failure && failure.message) || failure));
-          });
-          return () => { live = false; };
-        }, [sessionId]);
+        React.useEffect(function () {
+          if (available && typeof props.load === 'function') props.load();
+        }, [available, sessionId]);
 
-        React.useEffect(() => {
+        React.useEffect(function () {
           if (!open) return undefined;
-          const onDown = (event) => {
+          const onDown = function (event) {
             const root = event.target && event.target.closest ? event.target.closest('.dsh-mc-root') : null;
             if (!root) setOpen(false);
           };
-          const onKey = (event) => { if (event.key === 'Escape') setOpen(false); };
+          const onKey = function (event) { if (event.key === 'Escape') setOpen(false); };
           document.addEventListener('pointerdown', onDown, true);
           document.addEventListener('keydown', onKey);
-          return () => {
+          return function () {
             document.removeEventListener('pointerdown', onDown, true);
             document.removeEventListener('keydown', onKey);
           };
         }, [open]);
 
-        const selection = projected && projected.model ? projected : (catalog && catalog.default);
-        const groups = (catalog && catalog.groups) || [];
+        const groups = state.groups || [];
+        const selection = state.current || null;
         let entry;
         for (const group of groups) {
           if (!selection || group.id !== selection.provider) continue;
           for (const model of group.models || []) if (model.id === selection.model) entry = model;
         }
-        const efforts = (entry && entry.reasoning && entry.reasoning.efforts) || [];
-        const wanted = (selection && selection.reasoningEffort) || (entry && entry.reasoning && entry.reasoning.defaultEffort);
-        const index = Math.max(0, efforts.findIndex((effort) => effort.id === wanted));
-        const currentEffort = efforts[index];
+        const reasoning = entry && entry.reasoning;
+        const efforts = (reasoning && reasoning.efforts) || [];
+        // 0.3 offers an explicit provider-default choice when the model declares no default.
+        const hasDefaultStop = !!reasoning && reasoning.defaultEffort === undefined;
+        const stops = hasDefaultStop ? [{ id: undefined, name: '提供方默认' }].concat(efforts) : efforts.slice();
+        const wanted = selection && selection.reasoningEffort !== undefined
+          ? selection.reasoningEffort
+          : (reasoning && reasoning.defaultEffort);
+        let index = 0;
+        if (hasDefaultStop) {
+          if (wanted !== undefined) {
+            const at = efforts.findIndex(function (effort) { return effort.id === wanted; });
+            index = at === -1 ? 0 : at + 1;
+          }
+        } else {
+          const at = efforts.findIndex(function (effort) { return effort.id === wanted; });
+          index = at === -1 ? 0 : at;
+        }
+        const current = stops[index];
+        const busy = state.status === 'selecting' || state.pending !== null;
+        const frozen = !available || locked || busy;
+        const shownError = error || state.error || '';
 
-        function commit(next) {
-          if (!sessionId || !selection) return;
-          const target = remoteSession(ctx, sessionId);
-          if (!target || typeof target.selectModel !== 'function') return;
-          const request = {
-            sessionId,
-            provider: next.provider || selection.provider,
-            model: next.model || selection.model,
-            reasoningEffort: next.reasoningEffort === undefined ? wanted : next.reasoningEffort,
-          };
-          if (!request.reasoningEffort) delete request.reasoningEffort;
-          setBusy(true);
+        function submit(provider, model, reasoningEffort) {
+          if (!selection || frozen || !sessionId || typeof props.select !== 'function') return;
+          const request = { provider: provider || selection.provider, model: model || selection.model };
+          if (reasoningEffort !== undefined) request.reasoningEffort = reasoningEffort;
           setError('');
-          Promise.resolve(target.selectModel(request)).then((response) => {
-            unwrap(response);
-            setBusy(false);
-          }).catch((failure) => {
-            setBusy(false);
+          Promise.resolve(props.select(request)).then(function (result) {
+            const text = failureText(result);
+            if (text) setError(text);
+          }).catch(function (failure) {
             setError(String((failure && failure.message) || failure));
           });
         }
 
-        function pickEffort(nextIndex) {
-          const next = efforts[nextIndex];
-          if (!next || nextIndex === index) return;
-          commit({ reasoningEffort: next.id });
+        function pickStop(nextIndex) {
+          if (frozen) return;
+          const stop = stops[nextIndex];
+          if (!stop || nextIndex === index) return;
+          submit(selection.provider, selection.model, stop.id);
+        }
+
+        function pickModel(group, model) {
+          if (frozen) return;
+          if (selection && selection.provider === group.id && selection.model === model.id) {
+            setTab('main');
+            return;
+          }
+          const effort = model.reasoning && model.reasoning.defaultEffort;
+          submit(group.id, model.id, effort);
+          setTab('main');
         }
 
         if (!selection) return null;
 
         const label = entry ? entry.name : selection.model;
-        const effortLabel = currentEffort ? (currentEffort.name || currentEffort.id) : '';
+        const effortLabel = current ? (current.name || current.id || '') : '';
 
-        const modelRows = groups.map((group) => h('div', { key: 'group-' + group.id },
-          h('div', { key: 'head', style: { padding: '6px 8px 2px', fontSize: 11, opacity: 0.6 } }, group.name || group.id),
-          (group.models || []).map((model) => h('button', {
-            key: model.id,
-            type: 'button',
-            className: 'dsh-mc-row',
-            onClick: () => { setTab('main'); commit({ provider: group.id, model: model.id }); },
-          },
-            h('span', null, model.name || model.id),
-            model.id === selection.model && group.id === selection.provider
-              ? h('span', { className: 'dsh-mc-value' }, '✓')
-              : null))));
+        const modelRows = groups.map(function (group) {
+          return h('div', { key: 'group-' + group.id },
+            h('div', { key: 'head', style: { padding: '6px 8px 2px', fontSize: 11, opacity: 0.6 } }, group.name || group.id),
+            (group.models || []).map(function (model) {
+              return h('button', {
+                key: model.id,
+                type: 'button',
+                className: 'dsh-mc-row',
+                disabled: frozen,
+                onClick: function () { pickModel(group, model); },
+              },
+                h('span', null, model.name || model.id),
+                selection && selection.provider === group.id && selection.model === model.id
+                  ? h('span', { className: 'dsh-mc-value' }, '✓')
+                  : null);
+            }));
+        });
+
+        const effortRow = h('div', { key: 'effort-row', className: 'dsh-mc-row dsh-mc-effort-row' },
+          h('span', { key: 'label' }, '推理等级'),
+          stops.length >= 2
+            ? h(EffortSlider, { key: 'slider', efforts: stops, index: index, busy: frozen, onPick: pickStop })
+            : h('span', { key: 'value', className: 'dsh-mc-value' },
+              shownError || (state.status === 'loading' ? '加载中…' : '无可选等级')));
 
         const popChildren = tab === 'main'
           ? [
             h('button', {
               key: 'model-row', type: 'button', className: 'dsh-mc-row',
-              onClick: () => setTab('models'),
+              disabled: frozen,
+              onClick: function () { setTab('models'); },
             },
               h('span', { key: 'label' }, '模型'),
               h('span', { key: 'value', className: 'dsh-mc-value' }, label + ' \u203a')),
-            h('div', { key: 'effort-row', className: 'dsh-mc-row dsh-mc-effort-row' },
-              h('span', { key: 'label' }, '推理等级'),
-              efforts.length >= 2
-                ? h(EffortSlider, { key: 'slider', efforts, index, busy, onPick: pickEffort })
-                : h('span', { key: 'value', className: 'dsh-mc-value' }, error || '无可选等级')),
+            effortRow,
           ]
           : [
             h('button', {
               key: 'back', type: 'button', className: 'dsh-mc-row',
-              onClick: () => setTab('main'),
+              onClick: function () { setTab('main'); },
             }, h('span', null, '\u2039 模型')),
-            modelRows,
+            modelRows.length ? modelRows : h('div', { key: 'empty', style: { padding: '8px', fontSize: 12, opacity: 0.7 } },
+              shownError || (state.status === 'loading' ? '加载中…' : '没有可用模型')),
           ];
 
         const trigger = h('button', {
@@ -339,8 +384,8 @@ window.__ModuleLoader__.load({
           'data-open': open ? '1' : '0',
           'aria-haspopup': 'dialog',
           'aria-expanded': open ? 'true' : 'false',
-          title: error || undefined,
-          onClick: () => { setOpen((prev) => !prev); setTab('main'); },
+          title: shownError || undefined,
+          onClick: function () { setOpen(function (prev) { return !prev; }); setTab('main'); },
         },
           h('span', { key: 'name' }, label),
           effortLabel ? h('span', { key: 'effort', className: 'dsh-mc-effort' }, effortLabel) : null,
@@ -358,9 +403,9 @@ window.__ModuleLoader__.load({
     }
 
     return {
-      // Cordis validates nested property access against this list: reading
-      // ctx.get('remote').session needs BOTH `remote` and `remote.session`.
-      inject: ['slots', 'sessions', 'remote', 'remote.session'],
+      // Cordis resolves these before apply(); the shared model directory is
+      // registered by the shipped ui-model-selection client plugin.
+      inject: ['slots', 'modelDirectories', 'sessions'],
       apply(ctx) {
         ctx.slots.inject(SLOT, () => ctx.slots.register({
           name: SLOT,
@@ -368,7 +413,9 @@ window.__ModuleLoader__.load({
           // A `single` slot needs a distinct priority to shadow the shipped
           // registration instead of colliding with it at priority 0.
           priority: -1,
-        }, createModelCard(ctx)));
+          // 0.3 injects the per-session seat face (shared directory store + verbs).
+          inject: createFace(ctx),
+        }, createModelCard()));
       },
     };
   },
