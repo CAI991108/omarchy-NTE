@@ -8,7 +8,7 @@
 [![Omarchy](https://img.shields.io/badge/Omarchy-4.0-blue?logo=omarchy&logoColor=white)](https://omarchy.org/)
 [![License](https://img.shields.io/badge/license-MIT-green)](#license)
 
-[![DSH](https://img.shields.io/badge/DSH-0.2.2--rc.5-4D6BFE?logo=deepseek&logoColor=white)](https://github.com/deepseek-ai/deepseek-harness)
+[![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.1-4D6BFE?logo=deepseek&logoColor=white)](https://github.com/deepseek-ai/deepseek-harness)
 [![Catppuccin](https://img.shields.io/badge/Catppuccin-Mocha-cba6f7?labelColor=1e1e2e)](https://catppuccin.com/)
 [![fcitx5](https://img.shields.io/badge/fcitx5-5.1.23-2E7D9A)](https://fcitx-im.org/)
 [![Neovim](https://img.shields.io/badge/Neovim-LazyVim-57A143?logo=neovim&logoColor=white)](https://www.lazyvim.org/)

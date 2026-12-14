@@ -47,8 +47,14 @@ dsh/
 
 ## 复现要点
 
-- **版本**：第三方 bundle 的 peer 依赖要求 DSH `^0.2.2-rc.2`（本机跑 `0.2.2-rc.5`）；
+- **版本**：本机跑 DSH `0.3.0-rc.1`；第三方插件按精确版本钉在 `package.json` / `pnpm-lock.yaml`
+  （`dsh-better-sidebar 0.35.1`、`dsh-cost-meter 1.9.113`、`dsh-mattpocock-skills-deck 1.9.0-beta.33`、
+  `omaseek-pixel 0.2.2`、`omaseek-themes 0.3.3`）。两个本地插件声明 `engines.dsh >=0.3.0-rc.1 <0.4.0`；
   patch 层引用的 id（`ui-chat`、`ui-theme`、`permission`…）全部存在。
+- **升级注意**：DSH 一换版本，声明跟不上的第三方插件会被 `dsh: skipping profile bundle` 静默跳过，
+  跑 `bin/dsh-doctor` 能看见；但**客户端 API 变化它看不到**——0.3 移除了
+  `remote.session.modelCatalog()`，`dsh-effort-slider` 因此整块模型位失效（目录永远加载失败），
+  现已迁到和 `/model` 弹窗共用的 `ctx.modelDirectories`；以后升 DSH 记得在浏览器里目测两个本地插件。
 - **路径相对**：两个本地插件用 `link:../../plugins/...`，在仓库内和部署到 `~/.dsh` 都成立。
 - **依赖可复现**：`pnpm-lock.yaml` 锁住整棵依赖树。锁文件与当前 pnpm 配置不匹配
   （`ERR_PNPM_LOCKFILE_CONFIG_MISMATCH`）时回落到 `--no-frozen-lockfile` 并明确警告：
