@@ -1,11 +1,13 @@
-# 本机启用的服务（2026-12-07 快照）
+# 本机启用的服务（2026-12-16 快照）
 # 换机时按这张表判断哪些需要 enable；其余多为 Omarchy/发行版默认。
 
 ## systemd --user enabled
 bt-agent.service
+dsh-health.timer
 dsh-wakatime.timer
 gnome-keyring-daemon.socket
 hyprmoncfgd.service
+omarchy-clock-resync.timer
 omarchy-crash-watch.service
 omarchy-fcitx5.service
 omarchy-migrate-notify.service
@@ -16,27 +18,31 @@ p11-kit-server.socket
 pipewire-pulse.service
 pipewire-pulse.socket
 pipewire.socket
+ssh-agent.socket
+ssh-tpm-agent.socket
 voxtype-idle.timer
 wireplumber.service
+xdg-user-dirs.service
 
 ## systemd system enabled
 avahi-daemon.service
 avahi-daemon.socket
 bluetooth.service
 cups.path
-cups.service
 cups.socket
 docker.socket
 getty@.service
+greetd.service
 intel_lpmd.service
 limine-snapper-sync.service
 linux-modules-cleanup.service
 NetworkManager-dispatcher.service
 NetworkManager.service
+nvidia-powerd.service
+omarchy-hibernate-swap.service
 omarchy-shutdown-ramfs.timer
 power-profiles-daemon.service
 remote-fs.target
-sddm.service
 snapper-cleanup.timer
 sshd.service
 systemd-oomd.service

@@ -23,8 +23,8 @@ importers:
         specifier: 0.35.1
         version: 0.35.1
       dsh-cost-meter:
-        specifier: 1.9.113
-        version: 1.9.113
+        specifier: 1.9.116
+        version: 1.9.116
       dsh-mattpocock-skills-deck:
         specifier: 1.9.0-beta.33
         version: 1.9.0-beta.33
@@ -71,14 +71,14 @@ packages:
       '@deepseek-ai/dsh-client-ui-sidebar-right':
         optional: true
 
-  dsh-cost-meter@1.9.113:
-    resolution: {integrity: sha512-5PdZceV36xJlpC8hZ+hrJwi2A0Q8lC4vvlYtLYDaWWCH6G8bv5JB+IifFyT8JR9fbytM/DeYO4Q8bowGt90QIg==}
-    engines: {dsh: '>=0.2.0-rc.1 <0.3.0-0 || 0.3.0-alpha.1 || 0.3.0-rc.1', node: '>=20'}
+  dsh-cost-meter@1.9.116:
+    resolution: {integrity: sha512-36phLs/gBTED9lQFg1WOa8NoaHpQPNb/m5P4Xq5y5iiKybd8mDUPwKyaM6WOA4o6dXB8B/uSCOFCX61tiC8Alg==}
+    engines: {dsh: '>=0.2.0-rc.1 || >=0.3.0-0', node: '>=20'}
     os: [darwin, linux, win32]
     hasBin: true
     peerDependencies:
-      '@deepseek-ai/dsh-credentials': '>=0.2.0-rc.1 <0.3.0-0 || >=0.2.1-0 <0.3.0-0 || >=0.2.2-0 <0.3.0-0 || >=0.2.3-0 <0.3.0-0 || 0.3.0-alpha.1 || 0.3.0-rc.1'
-      '@deepseek-ai/dsh-home-paths': '>=0.2.0-rc.1 <0.3.0-0 || >=0.2.1-0 <0.3.0-0 || >=0.2.2-0 <0.3.0-0 || >=0.2.3-0 <0.3.0-0 || 0.3.0-alpha.1 || 0.3.0-rc.1'
+      '@deepseek-ai/dsh-credentials': '>=0.2.0-rc.1 || >=0.2.1-0 || >=0.2.2-0 || >=0.2.3-0 || >=0.3.0-0'
+      '@deepseek-ai/dsh-home-paths': '>=0.2.0-rc.1 || >=0.2.1-0 || >=0.2.2-0 || >=0.2.3-0 || >=0.3.0-0'
 
   dsh-log@0.3.4:
     resolution: {integrity: sha512-uCG6sLTze5YjmZmLln2KAeCCepsKvzGhnpZmkym/3OKNOsMKH5sA2lunwrLoOfmLxxju3/ZkKQmLp76Fklpw2w==}
@@ -135,7 +135,7 @@ snapshots:
       - bufferutil
       - utf-8-validate
 
-  dsh-cost-meter@1.9.113:
+  dsh-cost-meter@1.9.116:
     dependencies:
       acorn: 8.15.0
 

@@ -1,10 +1,10 @@
-# 安装：装到 Omarchy 4.0 上
+# 安装：装到 Omarchy 4.x 上（当前基线 4.6）
 
 根目录的 [`README.md`](../README.md) 只给最短的一套命令；这里是完整步骤——软件包清单、
 `install.sh` 的行为、生效命令、壁纸拉取，以及仓库的目录结构。
 
 > 3.8.2 的配置长期维护在分支 [`legacy/3.8`](https://github.com/CAI991108/omarchy-NTE/tree/legacy/3.8)
-> （tag `omarchy-3.8.2` 是断代当天的快照），本文只针对 4.0；那一代的迁移说明见
+> （tag `omarchy-3.8.2` 是断代当天的快照），本文只针对 4.x；那一代的迁移说明见
 > [`omarchy-4.md`](omarchy-4.md)。
 
 ## 1. 克隆
@@ -17,7 +17,7 @@ cd ~/omarchy-NTE
 ## 2. 安装软件包（**需要 sudo，请先人工过一遍清单**）
 
 ```bash
-# 显式安装的包（205 个）—— 清单来自 packages/pacman-explicit.txt
+# 显式安装的包（222 个）—— 清单来自 packages/pacman-explicit.txt
 less packages/pacman-explicit.txt
 sudo pacman -S --needed - < packages/pacman-explicit.txt
 
@@ -39,9 +39,9 @@ omarchy pkg aur add $(< packages/aur-explicit.txt)
 
 > ⚠️ **在已经配置好的机器上不要裸跑 `./install.sh`。** 本仓库是从本机抓取的快照，全量部署会把
 > 快照写回 live：`~/.config/git/config` 的 `[user]` / `[credential]` 会被去掉（丢 git 身份），
-> `fontconfig/fonts.conf` 会把 monospace 指向本机没装的 `CaskaydiaMono Nerd Font`，
-> `mimeapps.list` 会覆盖应用自动追加的关联，`~/.XCompose` 里的姓名/邮箱会被换成占位符，
-> 另外还会装上 lazydocker 配置和 `bin/dsh-doctor`。**新机器**上全量部署才是
+> `mimeapps.list` 会覆盖成当前快照（含 Omarchy 写出的浏览器/编辑器默认关联），
+> `~/.XCompose` 里的姓名/邮箱会被换成占位符，另外还会装上 lazydocker 配置和
+> `bin/dsh-doctor`。**新机器**上全量部署才是
 > 预期用法；在已配置的机器上请先 `--dry-run`，或只跑需要的子集（如 `--wallpapers-only`）。
 
 **换机器**（台式机 / 另一台笔记本）请照 [`new-machine.md`](new-machine.md)：
@@ -75,7 +75,11 @@ omarchy restart terminal   # 终端字体与配色
 hyprctl reload             # Hyprland 配置
 hyprctl configerrors       # 确认没有配置错误
 omarchy restart xcompose   # 输入法（fcitx5，顺带载入 ~/.XCompose）
+omarchy-theme-set-icons    # 重新绘制 Papercraft 用户覆盖层里的自定义图标
 ```
+
+自定义图标只在当前图标集是 `Papercraft` 时生效（切主题会自动重绘；切到 Arcade / Original
+会回退到通用图标）。
 
 ## 5. 壁纸
 
@@ -118,8 +122,10 @@ omarchy-NTE/
 │   │   ├── shell.json               # bar / 通知 / 空闲（Quickshell）
 │   │   ├── branding/                # fastfetch + 锁屏字画
 │   │   ├── backgrounds/catppuccin/  # 当前壁纸
-│   │   └── themes/                  # 自定义主题（暂空，留给以后）
-│   ├── systemd/ fontconfig/ git/ ...
+│   │   ├── icons/papercraft/        # Clash / CUHK VPN / 高级网络配置 的自定义图标模板
+│   │   ├── defaults/ language       # 默认 agent/听写、界面语言
+│   │   └── themes/                  # 自定义主题目录（本机 Aether 主题不在本仓）
+│   ├── systemd/ fontconfig/conf.d/ git/ ...
 │   └── *.conf  mimeapps.list 等散文件
 ├── dsh/                             # DSH (AI 界面) profile 与本地插件
 │   ├── profiles/web/                # → ~/.dsh/profiles/web

@@ -6,7 +6,7 @@ configuration. The tracked content is four **trees**, each mirroring one directo
 `home/` → `~/` for top-level dotfiles. Plus `install.sh` and the package lists under
 `packages/`.
 
-`main` tracks the 4.0 machine. The 3.8 machine is still current somewhere, so the 3.8 line is a long-lived branch `legacy/3.8` (the tag `omarchy-3.8.2` is the cut-day snapshot). Fixes for that machine go on `legacy/3.8` only; nothing is merged across the cut.
+`main` tracks the 4.x machine (currently Omarchy edge 4.6). The 3.8 machine is still current somewhere, so the 3.8 line is a long-lived branch `legacy/3.8` (the tag `omarchy-3.8.2` is the cut-day snapshot). Fixes for that machine go on `legacy/3.8` only; nothing is merged across the cut.
 4.0 replaced the Hyprland `.conf` files with Lua, `waybar`/`mako`/`walker`/`hypridle`
 with one Quickshell process, and moved theme state to `~/.local/state/omarchy/current/`.
 `docs/omarchy-4.md` holds the mapping and the capture procedure; `docs/adr/0002-omarchy-4-cut.md`
@@ -23,11 +23,10 @@ overwrite files inside the repo (re-verified on 4.0's `/usr/bin/omarchy-refresh-
 
 **On the capture machine, never run bare `./install.sh`.** The repo is a snapshot of
 this machine, so a full deploy writes snapshot values over newer live state: it strips
-the `[user]`/`[credential]` sections out of `~/.config/git/config`, points fontconfig's
-monospace at the uninstalled `CaskaydiaMono Nerd Font`, replaces `mimeapps.list`
-(losing auto-added rows), installs the repo-only `lazydocker/config.yml` and
-`bin/dsh-doctor`, and overwrites `~/.XCompose` with the placeholder
-identity. Run `--dry-run` first, or deploy only the subset
+the `[user]`/`[credential]` sections out of `~/.config/git/config`, replaces
+`mimeapps.list` with this snapshot, installs the repo-only `lazydocker/config.yml` and
+`bin/dsh-doctor`, and overwrites `~/.XCompose` with the placeholder identity. Run
+`--dry-run` first, or deploy only the subset
 you need (`--wallpapers-only`, `--dsh-deps`, …). A **fresh** machine is the case where a
 full deploy is the intended path.
 
@@ -50,7 +49,8 @@ no shipped template exists and the file is deliberately maintained (`systemd/use
   `omarchy-nvim` package), `btop.conf`, `herdr`'s upstream sample, `monitors.lua`
   (per-machine), `extensions/omarchy-menu.jsonc` while it matches the default.
 - Runtime state written by an application is **never captured**: `user-dirs.*`,
-  fcitx5's `cached_layouts`, auto-added `mimeapps.list` rows.
+  fcitx5's `cached_layouts`. `mimeapps.list` is snapshotted whole, so the current
+  browser/editor defaults survive a redeploy.
 
 Capture is a whole-file **snapshot**; templates are not merged. That is what lets
 `shell.json` — which `omarchy bar` rewrites wholesale — be restored, and it keeps

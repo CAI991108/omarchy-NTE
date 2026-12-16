@@ -1,0 +1,2 @@
+# The session language, set by omarchy-language (Setup > Language).
+export LANG=zh_CN.UTF-8

@@ -16,7 +16,7 @@ Environment=DSH_PERMISSION_MODE=danger-full-access
 # systemd opens StandardOutput before ExecStartPre runs, so a missing nested
 # directory would fail the unit with status 209/STDOUT. Create it inside the
 # shell that owns the redirection, then exec dsh so systemd still owns the PID.
-ExecStart=/bin/sh -c 'mkdir -p %h/.local/state/dsh-web && exec %h/.local/share/mise/shims/dsh web --no-open --port 3080 >> %h/.local/state/dsh-web/server.log 2>&1'
+ExecStart=/bin/sh -c 'mkdir -p %h/.local/state/dsh-web && exec /usr/bin/dsh web --no-open --port 3080 >> %h/.local/state/dsh-web/server.log 2>&1'
 
 Restart=on-failure
 RestartSec=3

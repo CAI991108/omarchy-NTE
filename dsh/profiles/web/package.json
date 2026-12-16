@@ -5,7 +5,7 @@
     "@local/dsh-brand-cover": "link:../../plugins/dsh-brand-cover",
     "@local/dsh-effort-slider": "link:../../plugins/dsh-effort-slider",
     "dsh-better-sidebar": "0.35.1",
-    "dsh-cost-meter": "1.9.113",
+    "dsh-cost-meter": "1.9.116",
     "dsh-mattpocock-skills-deck": "1.9.0-beta.33",
     "omaseek-music": "^0.2.6",
     "omaseek-pixel": "^0.2.2",
@@ -19,10 +19,10 @@
         "omaseek-pixel",
         "omaseek-themes",
         "dsh-better-sidebar",
-        "dsh-cost-meter",
         "dsh-mattpocock-skills-deck",
         "@local/dsh-effort-slider",
-        "@local/dsh-brand-cover"
+        "@local/dsh-brand-cover",
+        "dsh-cost-meter"
       ]
     }
   }

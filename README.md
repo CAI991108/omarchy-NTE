@@ -5,12 +5,12 @@
 
 [![Arch Linux](https://img.shields.io/badge/Arch_Linux-1793D1?logo=arch-linux&logoColor=white)](https://archlinux.org/)
 [![Hyprland](https://img.shields.io/badge/Hyprland-Wayland-58E1FF?logo=hyprland&logoColor=white)](https://hypr.land/)
-[![Omarchy](https://img.shields.io/badge/Omarchy-4.0-blue?logo=omarchy&logoColor=white)](https://omarchy.org/)
+[![Omarchy](https://img.shields.io/badge/Omarchy-4.6-blue?logo=omarchy&logoColor=white)](https://omarchy.org/)
 [![License](https://img.shields.io/badge/license-MIT-green)](#license)
 
-[![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.1-4D6BFE?logo=deepseek&logoColor=white)](https://github.com/deepseek-ai/deepseek-harness)
+[![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.2-4D6BFE?logo=deepseek&logoColor=white)](https://github.com/deepseek-ai/deepseek-harness)
 [![Catppuccin](https://img.shields.io/badge/Catppuccin-Mocha-cba6f7?labelColor=1e1e2e)](https://catppuccin.com/)
-[![fcitx5](https://img.shields.io/badge/fcitx5-5.1.23-2E7D9A)](https://fcitx-im.org/)
+[![fcitx5](https://img.shields.io/badge/fcitx5-5.1.25-2E7D9A)](https://fcitx-im.org/)
 [![Neovim](https://img.shields.io/badge/Neovim-LazyVim-57A143?logo=neovim&logoColor=white)](https://www.lazyvim.org/)
 
 <p align="center">
@@ -26,6 +26,7 @@
 | Hyprland / 终端 / 其它桌面配置 | `config/hypr/`、`config/foot/` 等 |
 | **Quickshell（bar / 通知 / 空闲）** | `config/omarchy/shell.json` |
 | **输入法（fcitx5）** | `config/fcitx5/` |
+| **自定义图标（Clash / CUHK VPN / 高级网络配置）** | `config/omarchy/icons/papercraft/` |
 | Omarchy branding、壁纸 | `config/omarchy/branding/`、`config/omarchy/backgrounds/` |
 | **壁纸画廊（预览 / 下载 / 更多主题）** | <https://cai991108.github.io/omarchy-NTE-wallpaper/> |
 | **DSH（AI 界面）profile 与本地插件** | `dsh/` |
@@ -106,7 +107,7 @@
 
 ---
 
-## 快速一键安装 —— **Omarchy** 4.0
+## 快速一键安装 —— **Omarchy** 4.x（当前 4.6）
 
 > 3.8.2 的配置长期维护在分支 [`legacy/3.8`](https://github.com/CAI991108/omarchy-NTE/tree/legacy/3.8)（tag `omarchy-3.8.2` 是断代当天的快照）；迁移说明见 [`docs/omarchy-4.md`](docs/omarchy-4.md)。
 

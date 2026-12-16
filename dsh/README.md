@@ -47,8 +47,8 @@ dsh/
 
 ## 复现要点
 
-- **版本**：本机跑 DSH `0.3.0-rc.1`；第三方插件按精确版本钉在 `package.json` / `pnpm-lock.yaml`
-  （`dsh-better-sidebar 0.35.1`、`dsh-cost-meter 1.9.113`、`dsh-mattpocock-skills-deck 1.9.0-beta.33`、
+- **版本**：本机跑 DSH `0.3.0-rc.2`（系统包 `deepseek-dsh`，`/usr/bin/dsh`）；第三方插件按精确版本钉在 `package.json` / `pnpm-lock.yaml`
+  （`dsh-better-sidebar 0.35.1`、`dsh-cost-meter 1.9.116`、`dsh-mattpocock-skills-deck 1.9.0-beta.33`、
   `omaseek-pixel 0.2.2`、`omaseek-themes 0.3.3`）。两个本地插件声明 `engines.dsh >=0.3.0-rc.1 <0.4.0`；
   patch 层引用的 id（`ui-chat`、`ui-theme`、`permission`…）全部存在。
 - **升级注意**：DSH 一换版本，声明跟不上的第三方插件会被 `dsh: skipping profile bundle` 静默跳过，
@@ -70,8 +70,10 @@ dsh/
 `bin/dsh-web-open` 负责「没起就起、起了就开窗口」，`SUPER + D` 绑的是后者。
 终端窗口在这一路上不存在。
 
-服务用 mise 的 shim（`~/.local/share/mise/shims/dsh`）而不是钉死版本号，
-所以升级 DSH 是 `mise use -g npm:@deepseek-ai/dsh@<版本>` 的事，不用改单元文件。
+Omarchy 4.6 把 DSH 从 mise 工具改成系统包 `deepseek-dsh`（提供 `/usr/bin/dsh`），
+`dsh-web.service` 的 `ExecStart` 随之改成 `/usr/bin/dsh web --no-open --port 3080`；
+升级 DSH 走 `omarchy update` / pacman，不用改单元文件。更新后若服务 203/EXEC，先看
+`ExecStart` 是不是还指着 `~/.local/share/mise/shims/dsh`（ledger `topics/omarchy-update/fix-dsh-web-execstart.sh`）。
 URL 带一次性 browser-trust token，写在 `~/.local/state/dsh-web/server.log` 里给启动器读。
 
 **升级完跑一次 [`bin/dsh-doctor`](../bin/dsh-doctor)**（只读，`-v` 展开明细）：
