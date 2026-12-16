@@ -26,11 +26,15 @@ import urllib.request
 from pathlib import Path
 
 UIDS = [
-    678649498,
-    496958358,
-    607217518,
-    675948095,
-    2038712551,
+    678649498,  # 么凹猫猫堡
+    496958358,  # 星痴_Daily_
+    607217518,  # 网易云音乐
+    675948095,  # 阿权の音乐馆
+    2038712551,  # 日历一夜一夜飞过
+    676240663,  # 仲夏音乐馆
+    1139275028,  # IM音乐故事汇
+    3493093607213343,  # JLRS-LeoFM
+    113845524,  # JoviAsh烬弦
 ]
 UA = (
     "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
@@ -91,37 +95,44 @@ def user_name(mid: int) -> str:
 
 
 def list_collections(mid: int) -> tuple[list[dict], list[dict]]:
-    data = fetch_json(
-        f"{API}/x/polymer/web-space/seasons_series_list"
-        f"?mid={mid}&page_num=1&page_size=20",
-        f"https://space.bilibili.com/{mid}/lists",
-    )
-    items = (data.get("items_lists") or {})
-    seasons = []
-    for entry in items.get("seasons_list") or []:
-        meta = entry.get("meta") or {}
-        seasons.append(
-            {
-                "kind": "season",
-                "id": int(meta.get("season_id") or 0),
-                "title": str(meta.get("title") or meta.get("name") or "").strip(),
-                "description": str(meta.get("description") or "").strip(),
-                "total": int(meta.get("total") or 0),
-            }
+    """取主页上的全部合集/列表；接口每页最多 20 个，需要翻页。"""
+    seasons: list[dict] = []
+    series: list[dict] = []
+    seen: set[tuple[str, int]] = set()
+    page = 1
+    while True:
+        data = fetch_json(
+            f"{API}/x/polymer/web-space/seasons_series_list"
+            f"?mid={mid}&page_num={page}&page_size=20",
+            f"https://space.bilibili.com/{mid}/lists",
         )
-    series = []
-    for entry in items.get("series_list") or []:
-        meta = entry.get("meta") or {}
-        series.append(
-            {
-                "kind": "series",
-                "id": int(meta.get("series_id") or 0),
-                "title": str(meta.get("title") or meta.get("name") or "").strip(),
-                "description": str(meta.get("description") or "").strip(),
-                "total": int(meta.get("total") or 0),
-            }
-        )
-    return [x for x in seasons if x["id"]], [x for x in series if x["id"]]
+        items = (data.get("items_lists") or {})
+        added = 0
+        for kind, api_key, target, id_key in (
+            ("season", "seasons_list", seasons, "season_id"),
+            ("series", "series_list", series, "series_id"),
+        ):
+            for entry in items.get(api_key) or []:
+                meta = entry.get("meta") or {}
+                cid = int(meta.get(id_key) or 0)
+                if not cid or (kind, cid) in seen:
+                    continue
+                seen.add((kind, cid))
+                target.append(
+                    {
+                        "kind": kind,
+                        "id": cid,
+                        "title": str(meta.get("title") or meta.get("name") or "").strip(),
+                        "description": str(meta.get("description") or "").strip(),
+                        "total": int(meta.get("total") or 0),
+                    }
+                )
+                added += 1
+        if added == 0:
+            break
+        page += 1
+        time.sleep(0.2)
+    return seasons, series
 
 
 def season_archives(mid: int, season_id: int) -> list[dict]:
