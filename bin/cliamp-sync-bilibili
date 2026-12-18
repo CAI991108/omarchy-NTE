@@ -60,6 +60,43 @@ def warmup() -> None:
     except Exception:
         # 拿不到 cookie 也继续；公开接口有时不加 cookie 也能用。
         pass
+    # 首页现在不一定下发 buvid3；没有它，合集翻页会被风控（-352）。
+    # 官方指纹接口能拿到匿名设备号，写进 cookie jar 后后续请求就稳定了。
+    try:
+        req = urllib.request.Request(
+            f"{API}/x/frontend/finger/spi",
+            headers={"User-Agent": UA, "Accept": "application/json"},
+        )
+        with OPENER.open(req, timeout=20) as resp:
+            data = json.load(resp).get("data") or {}
+        for name, key in (("buvid3", "b_3"), ("buvid4", "b_4")):
+            value = data.get(key)
+            if not value:
+                continue
+            COOKIE_JAR.set_cookie(
+                http.cookiejar.Cookie(
+                    version=0,
+                    name=name,
+                    value=value,
+                    port=None,
+                    port_specified=False,
+                    domain=".bilibili.com",
+                    domain_specified=True,
+                    domain_initial_dot=True,
+                    path="/",
+                    path_specified=True,
+                    secure=False,
+                    expires=None,
+                    discard=False,
+                    comment=None,
+                    comment_url=None,
+                    rest={},
+                    rfc2109=False,
+                )
+            )
+    except Exception:
+        # 指纹接口不可用时照旧尝试；失败会在具体请求里报出来。
+        pass
 
 
 def fetch_json(url: str, referer: str, tries: int = 4) -> dict:
