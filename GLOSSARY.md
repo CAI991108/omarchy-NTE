@@ -40,6 +40,11 @@ handler 只负责这个文件特有的动作（改名、加可执行位）。
 **overlay（覆盖层）** — `~/.config/omarchy/themes/<slug>/` 叠在官方主题上的那层，
 `omarchy theme set` 时按文件名消费（`colors.toml`、`shell.toml`、`backgrounds/`…）。
 
+**machine profile（机器 profile）** — 一台机器在某个 Omarchy 世代下的部署声明：
+硬件与通道、选择部署的共享配置、机器专属覆盖和手工项。它和快照、私有仓台账分开，
+不是 git 分支，也不是 `dsh/profiles/` 里的 profile。
+_Avoid_: 机器分支、机器快照
+
 **snapshot（快照）** — 库存整文件，不做字段级合并。代价是模板注释不再跟随上游；
 换来的是 `shell.json` 这种被 `omarchy bar` 整份重写的配置能被还原。
 
