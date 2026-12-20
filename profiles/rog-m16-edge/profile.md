@@ -27,5 +27,5 @@ ASUS ROG Zephyrus M16 · Omarchy edge。当前 `main` 顶层的四棵树（`conf
   不是把 222 个显式包快照原样当安装清单。
 - 换机清单：[`new-machine.md`](new-machine.md)。
 - 私有台账：`CAI991108/ROG-Zephyrus-M16-workspace`，记录为什么改、怎么回滚、怎么验证。
-- 共享配置的模块化抽取尚未完成；当前四棵树是本 profile 的配置来源。共享/私有 secrets、
-  主机身份和机器台账永远不进本仓。
+- 共享配置的选择写在本 profile 与 `new-machine.md` 里；当前四棵树是本 profile 的配置
+  来源。共享/私有 secrets、主机身份和机器台账永远不进本仓。
