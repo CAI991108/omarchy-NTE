@@ -1,14 +1,15 @@
 # Wallpapers are pulled from `omarchy-NTE-wallpaper` by manifest
 
-**Status:** accepted (2026-10-27)
+**Status:** accepted (2026-10-27) — pull interface moved to `scripts/wallpapers.sh` by
+[ADR-0006](0006-no-bulk-installer.md)
 
-`omarchy-NTE` must stay a small, clone-and-run config repo, while the wallpaper
-collection should grow independently. `install.sh --wallpapers` therefore pulls images
+`omarchy-NTE` must stay a small config repo, while the wallpaper
+collection should grow independently. `scripts/wallpapers.sh` therefore pulls images
 from the separate `omarchy-NTE-wallpaper` repo through one manifest
 (`manifests/wallpapers.tsv`): `<base>/<file>` is downloaded, verified with sha256, and
-installed flat into `~/.config/omarchy/backgrounds/<theme>/`. The flag is off by
-default, so a plain `./install.sh` never touches the network; exactly one wallpaper
-stays bundled here so a fresh install has a desktop offline.
+installed flat into `~/.config/omarchy/backgrounds/<theme>/`. The helper runs only
+when called; a plain clone/read of the repo never touches the network. Exactly one
+wallpaper stays bundled here so a fresh machine has a desktop wallpaper offline.
 
 ## Considered options
 
@@ -23,9 +24,9 @@ stays bundled here so a fresh install has a desktop offline.
 ## Consequences
 
 - The manifest columns and paths are a public interface: changing them is a two-repo
-  change (`omarchy-NTE/install.sh` in the same session).
-- The installer is network-optional: `--dry-run` fetches nothing, and network or
-  checksum failures are warnings so config deployment still completes.
+  change (`omarchy-NTE/scripts/wallpapers.sh` in the same session).
+- The helper is opt-in and network-only: `--dry-run` fetches nothing, and network or
+  checksum failures are reported and exit non-zero after the run summary.
 - Moving images to GitHub Releases later only changes the base URL, not the manifest
   shape.
 - Omarchy scans `backgrounds/<theme>/` with `find -maxdepth 1`, so installs stay flat

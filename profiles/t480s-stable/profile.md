@@ -18,9 +18,9 @@ Lenovo ThinkPad T480s · Omarchy stable。这是一个**薄 profile**：本仓�
 | 主题 / 外壳 | Catppuccin；Clear 顶栏 + 隐藏 Dock |
 | AUR（3 个） | `mihomo-bin`、`metacubexd-bin`、`pokemon-colorscripts-git` |
 
-## 部署与边界
+## 取用与边界
 
-- **不要**把仓库顶层的四棵树整份部署到 T480s；那四棵树当前描述的是
+- **不要**把仓库顶层的四棵树整份覆盖到 T480s；那四棵树当前描述的是
   [`rog-m16-edge`](../rog-m16-edge/profile.md)。
 - 配置按私有仓的 `topics/` 重建；公共迁移项、DSH、Superwhisper、外观等都记录在
   私有仓的笔记与配方里。

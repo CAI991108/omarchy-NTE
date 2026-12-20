@@ -2,10 +2,10 @@
 
 这是 `profiles/rog-m16-edge` 的换机清单；profile 声明见 [profile.md](profile.md)，
 通用选择流程见 [`docs/new-machine.md`](../../docs/new-machine.md)。仓库当前顶层的四棵树
-就是本 profile 的可部署配置，`install.sh` 会部署它们；T480s 是另一个薄 profile，不要用
+就是本 profile 的配置来源；本仓没有整树安装脚本，按文件对比后取用。T480s 是另一个薄 profile，不要用
 这份清单代替它。
 
-**这是清单，不是一键脚本**：能自动的都在 `config/`、`dsh/`、`bin/`、`home/`（`install.sh` 部署）；
+**这是清单，不是一键脚本**：配置来源在 `config/`、`dsh/`、`bin/`、`home/`（逐文件取用）；
 机器相关和带密钥的部分在 §3.2，只能手工重建或搬运。
 
 基线（2026-12-16 重抓，`main`）：ASUS ROG Zephyrus M16 · Omarchy edge `4.6.0.r9220.g71f8737-1` ·
@@ -100,7 +100,7 @@ Omarchy 基准包，不要拿来当作安装目标。
 
 - **mise**：现在主要是 node（`~/.config/mise/config.toml` 固定 26.13.1，pnpm 随该 node 安装）；
   4.6 把 gh / claude / codex / dsh / kimi / playwright / uv 等改成系统包（`/usr/bin/...`），
-  不再从 mise 的 shim 走。用户级配置随仓库部署；DSH 需要登录（§3.4）。
+  不再从 mise 的 shim 走。用户级配置随 profile 取用；DSH 需要登录（§3.4）。
 - **VS Code 扩展**：55 个，清单在 `snapshot/2026-12-16/vscode-extensions.txt`。批量安装：
   `xargs -n1 code --install-extension < profiles/rog-m16-edge/snapshot/2026-12-16/vscode-extensions.txt`
 - **没有** flatpak / cargo / pipx / `npm -g` 装的东西（`~/.cargo/env` 是历史残留）。
@@ -130,21 +130,22 @@ systemd-*）属于 Omarchy 或硬件默认。`sddm.service` 仍在包里，但�
 
 ## 3. 配置与设置
 
-### 3.1 本仓已收录，部署即可
+### 3.1 本仓已收录，按需复制
 
-`install.sh` 会把四棵树拷到 `$HOME`（先备份、幂等）。**先看 [`AGENTS.md`](../../AGENTS.md)
-的警告**：不要在这台已经配置好的机器上裸跑；新机器上也不要无条件全量，先 `--dry-run`。
-完整步骤（软件包、`install.sh` 行为、壁纸）见 [`install.md`](../../docs/install.md)。
+仓库没有整树安装脚本。`config/`、`dsh/`、`bin/`、`home/` 是 ROG profile 的配置来源；
+复制前逐文件对比，**不要把整棵树覆盖到现有机器**。**先看 [`AGENTS.md`](../../AGENTS.md)
+的警告**；机器专属和密钥项按 §3.2 手工处理。下面四棵树各管什么：
 
 | 树 | 内容 |
 |---|---|
 | `config/` | 终端四件套（foot / kitty / ghostty / alacritty，字号 10）、fcitx5（Rime + 默认中文）、CJK fontconfig（`fontconfig/conf.d/`）、bar 布局（`omarchy/shell.json`）、键位（`hypr/bindings.lua`）、菜单扩展（`omarchy/extensions/omarchy-menu.jsonc`，含 voxtype 与主题选择器）、About/屏保字画（`omarchy/branding/`）、语言与听写选择（`omarchy/language`、`omarchy/defaults/dictation`）、自定义图标（`omarchy/icons/papercraft/`）、Hyprland sunset、mise、systemd user 单元与 drop-in（dsh-web / dsh-wakatime / voxtype-idle / hyprmoncfgd / ssh-tpm-agent）、environment.d、uwsm 语言环境、lazydocker、herdr、git（剥掉身份段）、mimeapps、chromium flags、btop 主题链接 |
 | `dsh/` | DSH profile（`profiles/web`）+ 两个本地插件（brand-cover、effort-slider） |
 | `bin/` | `dsh-web-open`、`dsh-doctor`、`dsh-wakatime`、`voxtype-ctl`、`clash-vpn`、`cuhk-vpn`、`cliamp-bilibili`、`cliamp-sync-bilibili`（`kimi` 在 4.6 已由 `kimi-code` 系统包接替，旧的 mise wrapper 已删） |
-| `home/` | `~/.bashrc`（whisper 探针、pokemon）、`~/.bash_profile`、`~/.XCompose`（**姓名/邮箱是占位符**，部署后自己改） |
+| `home/` | `~/.bashrc`（whisper 探针、pokemon）、`~/.bash_profile`、`~/.XCompose`（**姓名/邮箱是占位符**，复制后自己改） |
 
-部署后**必须重设 git 身份**（仓库里的 `config/git/config` 刻意没有 `[user]`/`[credential]` 段）。
-自定义图标只有当前图标集是 `Papercraft` 时生效；部署后执行 `omarchy-theme-set-icons`
+`config/btop/themes/current.theme` 是相对软链，按文件复制时保留软链（不要用会解引用的复制方式）。
+复制后**必须重设 git 身份**（仓库里的 `config/git/config` 刻意没有 `[user]`/`[credential]` 段）。
+自定义图标只有当前图标集是 `Papercraft` 时生效；复制后执行 `omarchy-theme-set-icons`
 （或切一次主题）重绘，四个图标分别对应 Clash 两个入口、CUHK VPN 和「高级网络配置」。
 
 ### 3.2 只在机器上，本仓没有内容（新机器要重建或手工搬）
@@ -159,7 +160,7 @@ systemd-*）属于 Omarchy 或硬件默认。`sddm.service` 仍在包里，但�
 | VPN 账号（CUHK） | `cuhk-vpn` 首次运行交互输入 | 直接跑 `cuhk-vpn` |
 | git 身份 | `~/.config/git/config` 的 `[user]`/`[credential]` | `git config --global user.name/user.email`；`gh auth login` 配 credential helper |
 | WakaTime key | `~/.wakatime.cfg`（600） | 写入 key 后 `dsh-wakatime doctor` 验证 |
-| DSH 登录态 / provider | `~/.dsh`（provider 登录；`cordis.patch.yml` 在仓库） | `dsh` 登录 `deepseek-account`，再 `./install.sh --dsh-deps` |
+| DSH 登录态 / provider | `~/.dsh`（provider 登录；`cordis.patch.yml` 在仓库） | `dsh` 登录 `deepseek-account`，再在 `~/.dsh/profiles/web` 跑 `pnpm install --frozen-lockfile` |
 | Claude / Codex 的 DeepSeek 接入 | `~/.claude/settings.json`、`~/.codex/config.toml`、`~/.codex/models.json` | ledger `topics/deepseek-agent-cli/install.sh` |
 | voxtype 用户配置与模型 | `~/.config/voxtype/config.toml`、`~/.local/share/voxtype/models/`（本机 2.0 GB） | 装 `voxtype-bin` 后首次运行下载模型；模型按机器选（§5） |
 | 指纹解锁 | `/etc/pam.d/omarchy-lock-fingerprint` | `omarchy-setup-security-fingerprint` |
@@ -265,9 +266,10 @@ EOF
 
 - DSH 现在是系统包 `deepseek-dsh` 提供的 `/usr/bin/dsh`（`0.3.0-rc.2`），4.6 起不再由
   mise 装；`dsh-web.service` 已改成 `ExecStart=/usr/bin/dsh ...`。
-- `dsh/` 部署到 `~/.dsh`；`./install.sh --dsh-deps` 装 profile 的 npm 依赖（仍需 pnpm）；
+- `dsh/` 复制到 `~/.dsh` 后，在 `~/.dsh/profiles/web` 执行 `pnpm install --frozen-lockfile`；
   `bin/dsh-doctor` 做五项自检（退出码 0/1）。
-- 新机器：`dsh` 登录 → `./install.sh --dsh-deps` → `bin/dsh-doctor` 全绿。
+- 新机器：`dsh` 登录 → `cd ~/.dsh/profiles/web && pnpm install --frozen-lockfile` →
+  `bin/dsh-doctor` 全绿。
   可选的每日体检（带 latest/next 前瞻）按 ledger `topics/dsh-health/install.sh` 安装。
 
 ### 3.5 语音、主题与壁纸
@@ -280,8 +282,8 @@ EOF
   CUHK VPN 和「高级网络配置」的 Papercraft 覆盖层；颜色用主题角色（`icon_main` / `icon_mark` /
   `icon_body` / `icon_edge` / `icon_shadow` / `icon_paper` / `foreground`），切主题会自动重绘。
   当前图标集是 Papercraft；切到 Arcade / Original 时这些模板不生效。
-- **壁纸**：`./install.sh --wallpapers=catppuccin`（从 `omarchy-NTE-wallpaper` 拉取并校验 sha256）；
-  自带那张随部署落地。
+- **壁纸**：仓自带的那张在 `config/omarchy/backgrounds/catppuccin/`，按需复制；更多壁纸用
+  `scripts/wallpapers.sh catppuccin`（从 `omarchy-NTE-wallpaper` 拉取并校验 sha256）。
 
 ## 4. 手动手册（按顺序）
 
@@ -290,12 +292,12 @@ EOF
    先 `less` 过一遍，去掉 §2.2 标「可跳过」和不适用的硬件包。
 3. AUR：`omarchy pkg aur add $(< profiles/rog-m16-edge/packages.aur.txt)`。
 4. VS Code 扩展：`xargs -n1 code --install-extension < profiles/rog-m16-edge/snapshot/2026-12-16/vscode-extensions.txt`。
-5. 克隆本仓到 `~/omarchy-NTE`，`./install.sh --dry-run` 逐项确认后部署（含 `home/` 的点文件）。
+5. 克隆本仓到 `~/omarchy-NTE`；按 §3.1 的四棵树逐文件对比复制需要的文件，不要整树覆盖。
 6. 把 `~/.XCompose` 里的 `Your Name` / `you@example.com` 改成自己的，再 `omarchy-restart-xcompose`；
-   重设 git 身份 + `gh auth login`；跑一次 `./install.sh --dry-run`，确认 `git/config` 与 `.XCompose` 已不列。
+   重设 git 身份 + `gh auth login`。
 7. 中文环境：`omarchy language zh-CN`、`omarchy font cjk sc`；CJK 的 fontconfig 已随
-   `config/fontconfig/conf.d/` 部署。需要的话复查 `fcitx5`/Rime。
-8. `./install.sh --dsh-deps` → `dsh` 登录 → `bin/dsh-doctor` 全绿；浏览器扩展同步
+   复制 `config/fontconfig/conf.d/` 后生效。需要的话复查 `fcitx5`/Rime。
+8. `cd ~/.dsh/profiles/web && pnpm install --frozen-lockfile` → `dsh` 登录 → `bin/dsh-doctor` 全绿；浏览器扩展同步
    `omarchy install browser extensions chromium`（`--check` 可先看差）。
 9. WakaTime key → `systemctl --user enable --now dsh-wakatime.timer`。
 10. VPN：`cuhk-vpn` 首次输入账号；Clash 放好 `~/.config/mihomo/config.yaml` 后 `clash-vpn on`；
@@ -303,10 +305,10 @@ EOF
 11. voxtype：装包、下载模型、enable timer，按机器选模型。
 12. 显示器：hyprmoncfg 保存 profile（ledger `monitor-profiles`）。
 13. 主题、图标与壁纸：`omarchy theme set "Catppuccin"`；`omarchy-theme-set-icons`；
-    `./install.sh --wallpapers=catppuccin`。
+    `scripts/wallpapers.sh catppuccin`。
 14. 系统服务：对照 `profiles/rog-m16-edge/snapshot/2026-12-16/enabled-services.txt` enable 需要的项（4.6 起是 `greetd`，
     `sddm` 不需要；`ssh-tpm-agent` 的两个 socket 由迁移启用；`dsh-health.timer` 按 ledger 装）。
-15. 收尾验证：`hyprctl configerrors` 为空、`./install.sh --dry-run` 只剩刻意例外、
+15. 收尾验证：`hyprctl configerrors` 为空、确认没有把仓库占位符或快照身份覆盖到 live、
     `dsh-doctor` 绿、`systemctl --user status dsh-wakatime.timer`、听写 `SUPER+H` 可用、
     两个 Clash 入口与 CUHK 入口图标正确、`omarchy-theme-set-icons` 后四个自定义图标都在。
 
@@ -325,16 +327,17 @@ EOF
 
 ## 6. 已知坑（换机时先看）
 
-- **别裸跑 `./install.sh`**：仓库是快照，全量部署会覆盖 live。详见 [`AGENTS.md`](../../AGENTS.md)
-  顶部警告；先 `--dry-run`，再决定。
-- **git 身份**：仓库里的 `git/config` 没有 `[user]`/`[credential]`，部署后必须重设。
-- **`~/.XCompose`**：仓库里身份行是占位符；在这台机器上裸部署会把真实姓名/邮箱覆盖掉。
+- **没有整树安装脚本，别整棵覆盖**：仓库是 ROG profile 的快照；复制整棵树会覆盖 live 的
+  git 身份、`.XCompose`、`mimeapps.list` 等。详见 [`AGENTS.md`](../../AGENTS.md) 顶部警告；
+  逐文件对比。
+- **git 身份**：仓库里的 `git/config` 没有 `[user]`/`[credential]`，复制后必须重设。
+- **`~/.XCompose`**：仓库里身份行是占位符；覆盖现有机器会替换掉真实姓名/邮箱。
 - **DSH 4.6 迁移**：DSH 已改成系统包 `deepseek-dsh`；`dsh-web.service` 的 `ExecStart`
   必须是 `/usr/bin/dsh ...`（旧 mise shim 已不存在），升级后跑一次 `bin/dsh-doctor`。
 - **自定义图标**：只在 Papercraft 图标集下生效；切到 Arcade / Original 会回退到通用图标，
   再切回 Papercraft 或 `omarchy icons set papercraft` 即可恢复。
 - **`mimeapps.list`**：4.6 之后由 Omarchy 改写过（编辑器、浏览器默认项）；本仓存的是当前快照，
-  在已配置机器上裸部署会覆盖现有关联。
+  在已配置机器上整棵覆盖会替换现有关联。
 - **`/boot` 与 limine**：`/boot` 是 2G ESP，容易满；limine 菜单与 ESP 的急救见 ledger `boot-repair`。
 - **音频插拔静音**：3.5mm 插拔后扬声器可能永久静音，见 ledger `topics/audio-route-mute/`。
 - **HDR / DP 链路**：外接屏 HDR 切换有已知的链路失败记录，见 ledger `docs/notes/hdr-toggle-dp1-link-failure.md`。

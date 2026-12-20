@@ -11,11 +11,11 @@ profile 下的 `new-machine.md` 为准。
 
 | profile | 机器 | Omarchy 通道 | 说明 |
 |---|---|---|---|
-| [`rog-m16-edge`](../profiles/rog-m16-edge/profile.md) | ASUS ROG Zephyrus M16 | edge | 当前顶层四棵树与 `install.sh` 描述的就是它 |
+| [`rog-m16-edge`](../profiles/rog-m16-edge/profile.md) | ASUS ROG Zephyrus M16 | edge | 当前顶层四棵树描述的就是它 |
 | [`t480s-stable`](../profiles/t480s-stable/profile.md) | Lenovo ThinkPad T480s | stable | 薄 profile；完整配置在私有仓 |
 
 当前仓库顶层的 `config/`、`dsh/`、`bin/`、`home/` **只描述 ROG profile**；不要把整份四棵树
-部署到 T480s。T480s 的完整配置、台账与回滚记录在私有仓
+覆盖到 T480s。T480s 的完整配置、台账与回滚记录在私有仓
 `CAI991108/Lenovo-ThinkPad-T480s-workspace`，本仓只放可移植的公共选择与包基线。
 
 `stable` / `edge` 是 profile 的属性，不是分支。只有像 3.8 → 4.0 这种配置面整体替换，才按
@@ -39,15 +39,14 @@ profile 下的 `new-machine.md` 为准。
 `pacman-explicit.txt` 包含 Omarchy 基准包，T480s 的 desired 清单则是在 stable 基准之上筛过的；
 两者都只是各自 profile 的事实或意图。
 
-## 4. 部署配置
+## 4. 取用配置
 
-- **ROG profile**：顶层的四棵树由 `install.sh` 部署（先 `--dry-run`，见
-  [install.md](install.md)）。
+- **ROG profile**：顶层的四棵树是配置来源；仓库没有整树安装脚本，逐文件对比后复制需要的
+  内容，不要整棵覆盖 `~/.config`。额外壁纸用 `scripts/wallpapers.sh [theme|all]`。
 - **T480s profile**：不要用顶层的 ROG 树；按
   [`profiles/t480s-stable/new-machine.md`](../profiles/t480s-stable/new-machine.md) 与私有仓
   的 `topics/` 重建。
-- 共享配置的模块化抽取与 `install.sh` 的 profile 选择尚未完成；不要为了另一台机器新开
-  长期分支，也不要新增第二套部署机制。
+- 不要为了另一台机器新开长期分支，也不要新增整树安装脚本；唯一保留的辅助脚本是壁纸拉取。
 
 ## 5. 手工项与边界
 

@@ -1,7 +1,7 @@
 # omarchy-NTE
 
 **Catppuccin 主题 + 异环娜娜莉壁纸的 Omarchy 桌面配置**
-> —— themes、输入法、窗口管理器、终端，外加 DSH 皮肤，配一键安装脚本。
+> —— themes、输入法、窗口管理器、终端，外加 DSH 皮肤与机器 profile。
 
 [![Arch Linux](https://img.shields.io/badge/Arch_Linux-1793D1?logo=arch-linux&logoColor=white)](https://archlinux.org/)
 [![Hyprland](https://img.shields.io/badge/Hyprland-Wayland-58E1FF?logo=hyprland&logoColor=white)](https://hypr.land/)
@@ -31,7 +31,8 @@
 | **壁纸画廊（预览 / 下载 / 更多主题）** | <https://cai991108.github.io/omarchy-NTE-wallpaper/> |
 | **DSH（AI 界面）profile 与本地插件** | `dsh/` |
 | 本地脚本、顶层 dotfiles | `bin/`、`home/` |
-| 机器 profile、包清单与安装步骤 | [`profiles/`](profiles/README.md)、[`docs/install.md`](docs/install.md) |
+| 机器 profile、包清单与换机清单 | [`profiles/`](profiles/README.md)、[`docs/new-machine.md`](docs/new-machine.md) |
+| 额外壁纸拉取（可选） | [`scripts/wallpapers.sh`](scripts/wallpapers.sh) |
 
 ---
 
@@ -89,11 +90,11 @@
 
 ### 复现
 
-`dsh/` 与 `~/.dsh` 一一对应，`install.sh` 复制前会先备份。依赖默认不装（默认部署不联网）；
-要一条命令装好，部署时带 `--dsh-deps`：
+`dsh/` 与 `~/.dsh` 一一对应。仓库不提供整树安装；把需要的 `dsh/` 文件复制到 `~/.dsh`
+后，在 profile 里手动安装依赖：
 
 ```bash
-./install.sh --dsh-deps     # 部署配置树，再在 ~/.dsh/profiles/web 跑 pnpm install
+cd ~/.dsh/profiles/web && pnpm install --frozen-lockfile
 ```
 
 版本、锁文件、补丁与 `Super + D` 的静默启动，细节见 [`dsh/README.md`](dsh/README.md)。
@@ -107,28 +108,30 @@
 
 ---
 
-## 快速一键安装 —— **Omarchy** 4.x（当前 4.6）
+## 取用方式 —— 没有整树安装器
 
 > 3.8.2 的配置长期维护在分支 [`legacy/3.8`](https://github.com/CAI991108/omarchy-NTE/tree/legacy/3.8)（tag `omarchy-3.8.2` 是断代当天的快照）；迁移说明见 [`docs/omarchy-4.md`](docs/omarchy-4.md)。
+
+本仓是配置和 machine profile 的来源，不提供整树安装脚本。先看
+[`profiles/README.md`](profiles/README.md) 选 profile，再按
+[`docs/new-machine.md`](docs/new-machine.md) 与所选 profile 的 `new-machine.md` 准备；
+文件按需要对比后复制，**不要整棵覆盖 `~/.config`**。额外壁纸用
+`scripts/wallpapers.sh [theme|all]`（先 `--dry-run`）。
 
 ```bash
 git clone https://github.com/CAI991108/omarchy-NTE.git ~/omarchy-NTE
 cd ~/omarchy-NTE
-./install.sh --dry-run     # 先看会改什么，不写入任何文件
-./install.sh               # 真正部署
+# 本仓没有整树安装脚本；按 profiles/ 与 docs/new-machine.md 取用
 ```
-
-软件包清单、`install.sh` 的完整行为、生效命令、壁纸拉取与目录树见
-[`docs/install.md`](docs/install.md)；换机器照 [`docs/new-machine.md`](docs/new-machine.md)。
 
 当前顶层的四棵树是 [`rog-m16-edge`](profiles/rog-m16-edge/profile.md) profile；另一台
 ThinkPad T480s 是 [`t480s-stable`](profiles/t480s-stable/profile.md) 薄 profile，完整配置
 在它的私有仓。profile 索引见 [`profiles/README.md`](profiles/README.md)。
 
-> ⚠️ **在已经配置好的机器上不要裸跑 `./install.sh`。** 当前四棵树是 ROG profile 的快照，全量部署会把快照写回
-> live（`git/config` 的 `[user]` / `[credential]`、`mimeapps.list`、`~/.XCompose` 等）。
-> 先 `--dry-run`，或只跑需要的子集（如 `--wallpapers-only`）；完整清单见
-> [`AGENTS.md`](AGENTS.md) 与 [`docs/install.md`](docs/install.md)。
+> ⚠️ **当前四棵树是 ROG profile 的快照。** 不要在已配置的机器上整棵覆盖
+> `~/.config`、`~/.dsh`、`~/.local/bin` 或家目录点文件：那会把 `git/config` 的
+> `[user]` / `[credential]`、`mimeapps.list`、`~/.XCompose` 等写回快照值。
+> 逐文件对比后再复制；边界见 [`AGENTS.md`](AGENTS.md)。
 
 ---
 

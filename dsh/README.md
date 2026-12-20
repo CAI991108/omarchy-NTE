@@ -6,18 +6,18 @@
 ## 目录布局
 
 布局刻意与 `~/.dsh` **一一对应**，这样 `package.json` 里的相对
-`link:../../plugins/...` 在「仓库内」和「部署后」两种位置都指向同一处：
+`link:../../plugins/...` 在「仓库内」和「复制后」两种位置都指向同一处：
 
 ```
 dsh/
-├── profiles/web/            # → 部署到 ~/.dsh/profiles/web
+├── profiles/web/            # → 复制到 ~/.dsh/profiles/web
 │   ├── cordis.yml           # profile 根（空数组，实际由 patch 层组成）
 │   ├── cordis.patch.yml     # 你的 patch 层：UI、权限预设、默认模型等
 │   ├── package.json         # 插件清单；本地插件用相对 link:
 │   ├── pnpm-workspace.yaml  # patchedDependencies + 版本豁免
 │   ├── pnpm-lock.yaml       # 锁文件（保证依赖版本可复现）
 │   └── patches/             # 对第三方包的补丁
-└── plugins/                 # → 部署到 ~/.dsh/plugins
+└── plugins/                 # → 复制到 ~/.dsh/plugins
     ├── dsh-brand-cover/
     └── dsh-effort-slider/
 ```
@@ -30,20 +30,16 @@ dsh/
 | `.plugin-manager/` | **不跟踪**（运行时状态） |
 | `link:` 依赖 | 已从绝对路径 `/home/<用户>/.dsh/...` 改为 **相对路径** `../../plugins/...` |
 
-## 部署
+## 取用
 
-`install.sh` 会自动把 `profiles/web/` 与 `plugins/` 复制到对应位置（先备份）。
-依赖默认不装（默认部署不联网）；要一并装好，部署时加 `--dsh-deps`：
+仓库没有整树安装脚本。把需要的 `dsh/profiles/web/` 与 `dsh/plugins/` 复制到 `~/.dsh/`
+（先比较/备份），再在 `~/.dsh/profiles/web` 安装依赖：
 
 ```bash
-./install.sh --dsh-deps
+cd ~/.dsh/profiles/web && pnpm install --frozen-lockfile
 ```
 
-它在部署完成后于 `~/.dsh/profiles/web` 跑 `pnpm install --frozen-lockfile`；
-`--dry-run --dsh-deps` 只打印命令，不联网、不写盘。
-
-> 这是本脚本除壁纸外唯一的联网步骤，且只在显式传 flag 时发生。没带 flag 时手动补一次：
-> `cd ~/.dsh/profiles/web && pnpm install`。
+没有自动联网步骤；不装依赖时手动补一次即可。
 
 ## 复现要点
 
@@ -55,7 +51,7 @@ dsh/
   跑 `bin/dsh-doctor` 能看见；但**客户端 API 变化它看不到**——0.3 移除了
   `remote.session.modelCatalog()`，`dsh-effort-slider` 因此整块模型位失效（目录永远加载失败），
   现已迁到和 `/model` 弹窗共用的 `ctx.modelDirectories`；以后升 DSH 记得在浏览器里目测两个本地插件。
-- **路径相对**：两个本地插件用 `link:../../plugins/...`，在仓库内和部署到 `~/.dsh` 都成立。
+- **路径相对**：两个本地插件用 `link:../../plugins/...`，在仓库内和复制到 `~/.dsh` 都成立。
 - **依赖可复现**：`pnpm-lock.yaml` 锁住整棵依赖树。锁文件与当前 pnpm 配置不匹配
   （`ERR_PNPM_LOCKFILE_CONFIG_MISMATCH`）时回落到 `--no-frozen-lockfile` 并明确警告：
   锁文件被规范化，包版本未变。
@@ -85,6 +81,6 @@ URL 带一次性 browser-trust token，写在 `~/.local/state/dsh-web/server.log
 
 - **模型 provider**：`cordis.patch.yml` 里默认 `deepseek-account`（登录态）。
   若改用 API key，把它换成 `deepseek-official`，否则新会话取不到模型。
-- `install.sh` 会部署单元文件，但**不会自动 enable**；要不要开机自启由你决定：
-  `systemctl --user enable dsh-web.service`。
+- 仓库包含 systemd 单元文件（`config/systemd/user/`），复制后**不会自动 enable**；
+  要不要开机自启由你决定：`systemctl --user enable dsh-web.service`。
 - 本目录记录的是**界面配置**，与 `config/`（桌面配置）互不影响。

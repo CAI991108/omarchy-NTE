@@ -1,6 +1,7 @@
 # Machine differences are profiles, not branches
 
-**Status:** accepted (2026-12-20)
+**Status:** accepted (2026-12-20) — deployment mechanics and the `install.sh` part
+superseded by [ADR-0006](0006-no-bulk-installer.md)
 
 `main` is being used by more than one Omarchy 4.x laptop. They share most of the 4.x
 config surface, but differ in hardware, channel (`stable` vs `edge`) and local choices.
@@ -94,5 +95,5 @@ overlay — while host-specific details remain private.
   config and ledger stay in its private workspace.
 - `docs/new-machine.md` is now the profile chooser; each profile has its own
   `new-machine.md`.
-- Extracting shared modules and making `install.sh` profile-aware remain follow-up work.
-  The four trees still describe the ROG profile.
+- The bulk installer was later retired by ADR-0006; the four trees still describe the ROG
+  profile. Module selection remains declarative.

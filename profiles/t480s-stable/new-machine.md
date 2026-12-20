@@ -39,7 +39,7 @@ omarchy pkg aur add $(< profiles/t480s-stable/packages.aur.txt)
 
 ## 3. 配置
 
-**不要**把本仓顶层的 `config/`、`dsh/`、`bin/`、`home/` 整份部署到 T480s。那四棵树当前描述的是
+**不要**把本仓顶层的 `config/`、`dsh/`、`bin/`、`home/` 整份覆盖到 T480s。那四棵树当前描述的是
 [`rog-m16-edge`](../rog-m16-edge/profile.md)，会覆盖 T480s 的 Rime、voxtype、Hyprland
 键位、`shell.json`、DSH 版本等选择。
 
@@ -81,4 +81,4 @@ T480s 的完整配置按私有仓重建，至少包括这些主题：
 - 私有仓执行 `scripts/machine-changes status`，应显示 `✓ 与基线一致`，台账无待填；
 - `hyprctl configerrors` 为空；`dsh-doctor` 与 `dsh-wakatime doctor` 通过；
 - About、屏保、壁纸与 Papercraft 图标符合私有仓当前配方；
-- 确认没有部署 ROG 的 `shell.json`、Rime 配置、voxtype 单元或 NVIDIA 包。
+- 确认没有复制 ROG 的 `shell.json`、Rime 配置、voxtype 单元或 NVIDIA 包。

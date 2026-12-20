@@ -2,8 +2,9 @@
 
 [`bin/dsh-wakatime`](../bin/dsh-wakatime) 把 DSH 会话里 `write` / `edit` / `read` 的文件操作
 折算成 WakaTime 心跳，复用本机 `~/.wakatime.cfg` 的 api_key（与 Neovim、VS Code 共用，
-**密钥不入库**）。`install.sh` 会把它装到 `~/.local/bin`，并在 `doctor` 通过后启用
-`dsh-wakatime.timer`（每 2 分钟；需要 `python3` 与 `zstd`）。
+**密钥不入库**）。仓库不提供整树安装；把 `bin/dsh-wakatime` 与
+`config/systemd/user/dsh-wakatime.{service,timer}` 按需复制到 `~/.local/bin/` 和
+`~/.config/systemd/user/`，`doctor` 通过后再启用 timer（每 2 分钟；需要 `python3` 与 `zstd`）。
 
 ## key 的两种形态
 
@@ -42,6 +43,6 @@ dsh-wakatime status             # 看已处理进度
 
 ## 定时器
 
-`install.sh` 只在 `dsh-wakatime doctor` 通过后才 `enable` timer，避免没配好 key 的机器
-每两分钟失败一次；没通过时按上面的自检补齐，再手动
+只在 `dsh-wakatime doctor` 通过后才 `enable` timer，避免没配好 key 的机器每两分钟
+失败一次；没通过时按上面的自检补齐，再手动
 `systemctl --user enable --now dsh-wakatime.timer`。
