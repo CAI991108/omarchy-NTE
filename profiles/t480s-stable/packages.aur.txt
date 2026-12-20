@@ -1,0 +1,3 @@
+metacubexd-bin
+mihomo-bin
+pokemon-colorscripts-git

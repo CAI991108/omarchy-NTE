@@ -3,32 +3,39 @@
 Agent-facing notes for `omarchy-NTE` — a personal Omarchy (Arch + Hyprland) desktop
 configuration. The tracked content is four **trees**, each mirroring one directory in
 `$HOME`: `config/` → `~/.config`, `dsh/` → `~/.dsh`, `bin/` → `~/.local/bin`, and
-`home/` → `~/` for top-level dotfiles. Plus `install.sh` and the package lists under
-`packages/`.
+`home/` → `~/` for top-level dotfiles. Plus `install.sh`, the machine profile registry
+under `profiles/`, their desired package lists and dated snapshots.
 
-`main` tracks the 4.x machine (currently Omarchy edge 4.6). The 3.8 machine is still current somewhere, so the 3.8 line is a long-lived branch `legacy/3.8` (the tag `omarchy-3.8.2` is the cut-day snapshot). Fixes for that machine go on `legacy/3.8` only; nothing is merged across the cut.
+`main` tracks the 4.x line. Machine differences are **machine profiles** under `profiles/`
+(see ADR-0005); the four trees currently describe and deploy the `rog-m16-edge` profile.
+The 3.8 machine is still current somewhere, so the 3.8 line is a long-lived branch
+`legacy/3.8` (the tag `omarchy-3.8.2` is the cut-day snapshot). Fixes for that machine go
+on `legacy/3.8` only; nothing is merged across the cut.
 4.0 replaced the Hyprland `.conf` files with Lua, `waybar`/`mako`/`walker`/`hypridle`
 with one Quickshell process, and moved theme state to `~/.local/state/omarchy/current/`.
 `docs/omarchy-4.md` holds the mapping and the capture procedure; `docs/adr/0002-omarchy-4-cut.md`
 holds the reasoning.
 `docs/install.md` is the full install procedure — package lists, `install.sh` behaviour, wallpapers
 and the repo layout; the root README keeps only the quickstart.
-`docs/new-machine.md` is the inventory for standing up another machine: packages to add,
-what deploys from this repo, what is machine-specific, and the manual steps.
+`docs/new-machine.md` chooses a machine profile; each `profiles/<name>/new-machine.md` holds
+the inventory for standing up that machine: packages to add, what deploys from this repo,
+what is machine-specific, and the manual steps. Desired package lists and dated observation
+snapshots live in the profile directory; do not treat a snapshot as another machine's
+install list.
 
 Deployment is a **copy**, not a symlink: Omarchy's `omarchy-refresh-config` runs
 `cp -f` without `--remove-destination`, so it writes *through* symlinks and would
 overwrite files inside the repo (re-verified on 4.0's `/usr/bin/omarchy-refresh-config`).
 `install.sh` copies instead, backs up first, and is idempotent.
 
-**On the capture machine, never run bare `./install.sh`.** The repo is a snapshot of
-this machine, so a full deploy writes snapshot values over newer live state: it strips
+**On the capture machine (the ROG profile), never run bare `./install.sh`.** The four
+trees are a snapshot of that machine, so a full deploy writes snapshot values over newer live state: it strips
 the `[user]`/`[credential]` sections out of `~/.config/git/config`, replaces
 `mimeapps.list` with this snapshot, installs the repo-only `lazydocker/config.yml` and
 `bin/dsh-doctor`, and overwrites `~/.XCompose` with the placeholder identity. Run
 `--dry-run` first, or deploy only the subset
-you need (`--wallpapers-only`, `--dsh-deps`, …). A **fresh** machine is the case where a
-full deploy is the intended path.
+you need (`--wallpapers-only`, `--dsh-deps`, …). A **fresh ROG-profile machine** is the
+case where a full deploy is the intended path.
 
 Extra wallpapers are **pulled, not captured**: `install.sh --wallpapers[=<theme>|all]`
 reads `manifests/wallpapers.tsv` from

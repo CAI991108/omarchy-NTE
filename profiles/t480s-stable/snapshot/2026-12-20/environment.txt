@@ -1,0 +1,23 @@
+# ThinkPad T480s 环境快照
+#
+# 这份文件用来核对「新机器是否与捕获时足够接近」。
+# 主机名已隐去：本仓库是公开的，主机名属于可识别个人的信息。
+
+profile: t480s-stable
+machine: Lenovo ThinkPad T480s
+omarchy: 4.6.1-1（stable 通道）
+kernel: linux-omarchy 1:7.3.6-17（运行 7.3.6-17-omarchy）
+fs(/): btrfs
+boot: systemd-boot
+session: greetd 0.10.3 + Hyprland 0.57.2 + Quickshell 0.3.2
+theme: Catppuccin
+fcitx5: 5.1.24-1（拼音引擎；不是 Rime）
+gpu: Intel UHD Graphics 620（没有独立 GPU、没有 TPM）
+dsh: 0.3.0-rc.1（mise 用户级；不是系统包 deepseek-dsh）
+superwhisper: 1:1.4.1-1
+chrome: 159.0.8154.107-1
+vscode: 未安装
+生成时间: 2026-12-20T21:53:11+08:00
+
+# 包清单例外：无；完整观测见同目录 pacman-explicit.txt 与 aur-explicit.txt。
+# 完整配置、机器台账与回滚记录在私有仓 CAI991108/Lenovo-ThinkPad-T480s-workspace。

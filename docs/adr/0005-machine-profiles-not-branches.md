@@ -84,3 +84,15 @@ overlay — while host-specific details remain private.
 - A future profile implementation should keep the tree as the deploy unit. It may add
   profile declarations and module-to-path declarations, not a second deployment
   mechanism.
+
+## Implementation note (2026-12-20)
+
+- The ROG profile now owns the machine inventory at `profiles/rog-m16-edge/` and the
+  dated package observation at `profiles/rog-m16-edge/snapshot/2026-12-16/`. The root
+  `packages/` directory no longer exists.
+- The T480s profile is registered at `profiles/t480s-stable/` as a thin profile; its full
+  config and ledger stay in its private workspace.
+- `docs/new-machine.md` is now the profile chooser; each profile has its own
+  `new-machine.md`.
+- Extracting shared modules and making `install.sh` profile-aware remain follow-up work.
+  The four trees still describe the ROG profile.

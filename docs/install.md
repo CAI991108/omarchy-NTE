@@ -3,6 +3,10 @@
 根目录的 [`README.md`](../README.md) 只给最短的一套命令；这里是完整步骤——软件包清单、
 `install.sh` 的行为、生效命令、壁纸拉取，以及仓库的目录结构。
 
+> 本文描述当前可部署的 [`rog-m16-edge`](../profiles/rog-m16-edge/profile.md) profile
+> （仓库顶层的四棵树）。其他机器先看 [`profiles/`](../profiles/README.md) 与
+> [`new-machine.md`](new-machine.md)；T480s 的完整配置在私有仓，不要套用本页的 ROG 树。
+
 > 3.8.2 的配置长期维护在分支 [`legacy/3.8`](https://github.com/CAI991108/omarchy-NTE/tree/legacy/3.8)
 > （tag `omarchy-3.8.2` 是断代当天的快照），本文只针对 4.x；那一代的迁移说明见
 > [`omarchy-4.md`](omarchy-4.md)。
@@ -17,17 +21,18 @@ cd ~/omarchy-NTE
 ## 2. 安装软件包（**需要 sudo，请先人工过一遍清单**）
 
 ```bash
-# 显式安装的包（222 个）—— 清单来自 packages/pacman-explicit.txt
-less packages/pacman-explicit.txt
-sudo pacman -S --needed - < packages/pacman-explicit.txt
+# ROG profile 的额外包（42 个）—— 清单来自 profiles/rog-m16-edge/packages.desired.txt
+less profiles/rog-m16-edge/packages.desired.txt
+sudo pacman -S --needed - < profiles/rog-m16-edge/packages.desired.txt
 
 # AUR / 外来包（4 个）
-cat packages/aur-explicit.txt
-omarchy pkg aur add $(< packages/aur-explicit.txt)
+cat profiles/rog-m16-edge/packages.aur.txt
+omarchy pkg aur add $(< profiles/rog-m16-edge/packages.aur.txt)
 ```
 
-`packages/environment.txt` 记录了本人当时的系统快照（内核、文件系统、Omarchy 与 fcitx5 版本等），
-可用于核对差异。
+`profiles/rog-m16-edge/snapshot/2026-12-16/` 是抓取时的观测：完整显式包在
+`pacman-explicit.txt`（222 个，含 Omarchy 基准包），环境、服务、扩展与配置清点也在同目录；
+它们用于核对差异，不是安装目标。
 
 ## 3. 部署配置
 
@@ -37,11 +42,11 @@ omarchy pkg aur add $(< packages/aur-explicit.txt)
 ./install.sh --wallpapers  # 可选：额外拉取当前主题的壁纸（默认不联网）
 ```
 
-> ⚠️ **在已经配置好的机器上不要裸跑 `./install.sh`。** 本仓库是从本机抓取的快照，全量部署会把
+> ⚠️ **在已经配置好的机器上不要裸跑 `./install.sh`。** 当前四棵树是从 ROG 机器抓取的快照，全量部署会把
 > 快照写回 live：`~/.config/git/config` 的 `[user]` / `[credential]` 会被去掉（丢 git 身份），
 > `mimeapps.list` 会覆盖成当前快照（含 Omarchy 写出的浏览器/编辑器默认关联），
 > `~/.XCompose` 里的姓名/邮箱会被换成占位符，另外还会装上 lazydocker 配置和
-> `bin/dsh-doctor`。**新机器**上全量部署才是
+> `bin/dsh-doctor`。**新的 ROG profile 机器**上全量部署才是
 > 预期用法；在已配置的机器上请先 `--dry-run`，或只跑需要的子集（如 `--wallpapers-only`）。
 
 **换机器**（台式机 / 另一台笔记本）请照 [`new-machine.md`](new-machine.md)：
@@ -115,7 +120,7 @@ omarchy-NTE/
 ├── install.sh                       # 复制式部署：先备份、幂等、支持 --dry-run / --wallpapers / --wallpapers-only
 ├── assets/                          # README 用的压缩预览图（assets/dsh/ 是 DSH 截图）
 ├── home/                            # 镜像 ~/ 的顶层点文件（.bashrc / .bash_profile / .XCompose）
-├── config/                          # 镜像 ~/.config（只含用户改动）
+├── config/                          # 镜像 ~/.config（只含用户改动；当前属于 ROG profile）
 │   ├── hypr/ alacritty/ ghostty/ kitty/ btop/
 │   ├── fcitx5/                      # 输入法（Theme / Font 在这里）
 │   ├── omarchy/
@@ -130,5 +135,8 @@ omarchy-NTE/
 ├── dsh/                             # DSH (AI 界面) profile 与本地插件
 │   ├── profiles/web/                # → ~/.dsh/profiles/web
 │   └── plugins/                     # → ~/.dsh/plugins（dsh-brand-cover、dsh-effort-slider）
-└── packages/                        # 包清单与环境快照
+└── profiles/                        # 机器 profile（ADR-0005）
+    ├── README.md
+    ├── rog-m16-edge/                # profile、换机清单、desired 清单、snapshot
+    └── t480s-stable/                # 薄 profile、desired 清单、snapshot
 ```

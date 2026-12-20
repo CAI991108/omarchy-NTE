@@ -31,7 +31,7 @@
 | **壁纸画廊（预览 / 下载 / 更多主题）** | <https://cai991108.github.io/omarchy-NTE-wallpaper/> |
 | **DSH（AI 界面）profile 与本地插件** | `dsh/` |
 | 本地脚本、顶层 dotfiles | `bin/`、`home/` |
-| 包清单与安装步骤 | `packages/`、[`docs/install.md`](docs/install.md) |
+| 机器 profile、包清单与安装步骤 | [`profiles/`](profiles/README.md)、[`docs/install.md`](docs/install.md) |
 
 ---
 
@@ -121,7 +121,11 @@ cd ~/omarchy-NTE
 软件包清单、`install.sh` 的完整行为、生效命令、壁纸拉取与目录树见
 [`docs/install.md`](docs/install.md)；换机器照 [`docs/new-machine.md`](docs/new-machine.md)。
 
-> ⚠️ **在已经配置好的机器上不要裸跑 `./install.sh`。** 仓库是本机快照，全量部署会把快照写回
+当前顶层的四棵树是 [`rog-m16-edge`](profiles/rog-m16-edge/profile.md) profile；另一台
+ThinkPad T480s 是 [`t480s-stable`](profiles/t480s-stable/profile.md) 薄 profile，完整配置
+在它的私有仓。profile 索引见 [`profiles/README.md`](profiles/README.md)。
+
+> ⚠️ **在已经配置好的机器上不要裸跑 `./install.sh`。** 当前四棵树是 ROG profile 的快照，全量部署会把快照写回
 > live（`git/config` 的 `[user]` / `[credential]`、`mimeapps.list`、`~/.XCompose` 等）。
 > 先 `--dry-run`，或只跑需要的子集（如 `--wallpapers-only`）；完整清单见
 > [`AGENTS.md`](AGENTS.md) 与 [`docs/install.md`](docs/install.md)。

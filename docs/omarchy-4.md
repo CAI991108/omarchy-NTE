@@ -29,7 +29,7 @@
 
 判据（也写在 `AGENTS.md`）：**与 `$OMARCHY_PATH/config/<同路径>` 有差异，或没有模板但我维护**。第三步的核对清单比判据本身更重要——它能抓出「机器上改过、但和模板恰好一样」的东西。
 
-**节奏**：2026-11-16 已按 [ADR-0004](adr/0004-defer-capture-to-2026-11-14.md) 做完一次全量抓取（票 #16）：`config/`、`dsh/`、`bin/` 按机器重抓，`packages/` 一并重抓。2026-12-16 在 4.6 更新后又做了一次补抓（见 §9），下一次是下一代断代时（[ADR-0002](adr/0002-omarchy-4-cut.md) 的 5.x 判据）。**部署仍暂停（A1）**：仓库里刻意保留、机器上还没有的文件（`config/lazydocker/config.yml`、`bin/dsh-doctor`）不会因为抓取而下发。
+**节奏**：2026-11-16 已按 [ADR-0004](adr/0004-defer-capture-to-2026-11-14.md) 做完一次全量抓取（票 #16）：`config/`、`dsh/`、`bin/` 按机器重抓，`profiles/rog-m16-edge/snapshot/` 一并重抓。2026-12-16 在 4.6 更新后又做了一次补抓（见 §9），下一次是下一代断代时（[ADR-0002](adr/0002-omarchy-4-cut.md) 的 5.x 判据）。**部署仍暂停（A1）**：仓库里刻意保留、机器上还没有的文件（`config/lazydocker/config.yml`、`bin/dsh-doctor`）不会因为抓取而下发。
 
 ```bash
 # 1. 候选：机器上有、模板里没有，或内容不同
@@ -144,10 +144,10 @@ omarchy restart shell
   `config/environment.d/95-ssh-tpm-agent.conf`（4.6 的 SSH agent 迁移）、
   `config/uwsm/env.d/50-omarchy-language`、`config/omarchy/shell.toml`，以及新的
   Papercraft 自定义图标（`config/omarchy/icons/papercraft/`：Clash 两个、CUHK VPN、
-  高级网络配置）。`packages/` 也在同一次补抓里更新。
+  高级网络配置）。`profiles/rog-m16-edge/snapshot/2026-12-16/` 也在同一次补抓里更新。
 - **没有进本仓的**：`~/.config/mihomo/config.yaml`（密钥）、git 身份、机器相关的
   `hypr/monitors.lua` 与 hyprmoncfg profiles、自定义主题的大体积壁纸/视频、DSH 每日体检
-  （ledger `topics/dsh-health/`）、桌面入口 `.desktop` 文件本身（`docs/new-machine.md`
-  给了完整内容，可手工创建）。
+  （ledger `topics/dsh-health/`）、桌面入口 `.desktop` 文件本身
+  （`profiles/rog-m16-edge/new-machine.md` 给了完整内容，可手工创建）。
 
 这次补抓只更新快照和文档，没有在这台机器上部署；下次换代（5.x）时仍照 §2 的抓取方法走。
