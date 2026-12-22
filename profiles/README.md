@@ -19,6 +19,7 @@
 - `new-machine.md`：换机步骤、包和手工项。
 - `packages.desired.txt` / `packages.aur.txt`：**意图**，新机器要安装的包。
 - `snapshot/<date>/`：**事实**，某天抓取的包与环境观测；不要拿它当另一台机器的安装清单。
+- `assets/`：某台机器专属、可公开的主题或图片素材；目前只有 `t480s-stable` 的 Elyms 素材。
 
 ## 规则
 

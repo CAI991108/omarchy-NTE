@@ -1,8 +1,8 @@
 # t480s-stable
 
 Lenovo ThinkPad T480s · Omarchy stable。这是一个**薄 profile**：本仓登记公共配置选择、
-包基线和换机手工项；完整配置、机器台账与回滚记录在私有仓
-`CAI991108/Lenovo-ThinkPad-T480s-workspace`。
+包基线、换机手工项，以及 T480s 专属的 Elyms 图片素材；完整配置、机器台账与回滚记录在
+私有仓 `CAI991108/Lenovo-ThinkPad-T480s-workspace`。
 
 | 项 | 值 |
 |---|---|
@@ -15,7 +15,7 @@ Lenovo ThinkPad T480s · Omarchy stable。这是一个**薄 profile**：本仓�
 | 输入法 | fcitx5 5.1.24；拼音引擎（不是 Rime） |
 | 语音 | Superwhisper `1:1.4.1-1`（不是 voxtype） |
 | 浏览器 / 编辑器 | Google Chrome；Neovim |
-| 主题 / 外壳 | Catppuccin；Clear 顶栏 + 隐藏 Dock |
+| 主题 / 外壳 | Elyms（Catppuccin Mocha 配色）；Clear 顶栏 + 隐藏 Dock |
 | AUR（3 个） | `mihomo-bin`、`metacubexd-bin`、`pokemon-colorscripts-git` |
 
 ## 取用与边界
@@ -33,6 +33,13 @@ Lenovo ThinkPad T480s · Omarchy stable。这是一个**薄 profile**：本仓�
   x86_64 基准包得到，并去掉了 `amd-ucode`（Intel 机）与 `base` / `sudo` /
   `mkinitcpio`（引导基础）。
 - 换机步骤：[`new-machine.md`](new-machine.md)。
+
+## Elyms 主题与图片素材
+
+本机当前主题是 `Elyms`（以 Catppuccin Mocha 配色为基础）。T480s 专属的 Elyms 资产在
+[`assets/elyms/`](assets/elyms/)：主题载荷（含 7 张壁纸）、About 的彩色 logo 与绿色回退、
+7 张 chibi/图标源图。它们不进入共享四棵树，也不被 ROG profile 引用；完整安装、验证和
+回滚配方仍在私有仓 `topics/appearance/`。
 
 ## 本机特有、不在本仓的内容
 

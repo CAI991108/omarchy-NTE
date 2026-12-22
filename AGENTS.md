@@ -4,7 +4,8 @@ Agent-facing notes for `omarchy-NTE` — a personal Omarchy (Arch + Hyprland) de
 configuration. The tracked content is four **trees**, each mirroring one directory in
 `$HOME`: `config/` → `~/.config`, `dsh/` → `~/.dsh`, `bin/` → `~/.local/bin`, and
 `home/` → `~/` for top-level dotfiles. Plus the machine profile registry under
-`profiles/`, their desired package lists and dated snapshots, and `scripts/wallpapers.sh`
+`profiles/`, their desired package lists and dated snapshots, the T480s-only Elyms
+theme/image assets under `profiles/t480s-stable/assets/elyms/`, and `scripts/wallpapers.sh`
 for the wallpaper pull. There is **no whole-tree installer**: the trees are a source to
 copy from, not a deploy target.
 

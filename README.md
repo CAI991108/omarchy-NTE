@@ -28,6 +28,7 @@
 | **输入法（fcitx5）** | `config/fcitx5/` |
 | **自定义图标（Clash / CUHK VPN / 高级网络配置）** | `config/omarchy/icons/papercraft/` |
 | Omarchy branding、壁纸 | `config/omarchy/branding/`、`config/omarchy/backgrounds/` |
+| **Elyms 主题与图片（仅 T480s）** | [`profiles/t480s-stable/assets/elyms/`](profiles/t480s-stable/assets/elyms/) |
 | **壁纸画廊（预览 / 下载 / 更多主题）** | <https://cai991108.github.io/omarchy-NTE-wallpaper/> |
 | **DSH（AI 界面）profile 与本地插件** | `dsh/` |
 | 本地脚本、顶层 dotfiles | `bin/`、`home/` |
@@ -126,7 +127,9 @@ cd ~/omarchy-NTE
 
 当前顶层的四棵树是 [`rog-m16-edge`](profiles/rog-m16-edge/profile.md) profile；另一台
 ThinkPad T480s 是 [`t480s-stable`](profiles/t480s-stable/profile.md) 薄 profile，完整配置
-在它的私有仓。profile 索引见 [`profiles/README.md`](profiles/README.md)。
+在它的私有仓。T480s 专属的 Elyms 主题、壁纸、About 图标和 chibi 源图在
+[`profiles/t480s-stable/assets/elyms/`](profiles/t480s-stable/assets/elyms/)，不属于 ROG
+四棵树。profile 索引见 [`profiles/README.md`](profiles/README.md)。
 
 > ⚠️ **当前四棵树是 ROG profile 的快照。** 不要在已配置的机器上整棵覆盖
 > `~/.config`、`~/.dsh`、`~/.local/bin` 或家目录点文件：那会把 `git/config` 的
@@ -144,3 +147,5 @@ ThinkPad T480s 是 [`t480s-stable`](profiles/t480s-stable/profile.md) 薄 profil
 ## License
 
 配置文件部分可随意取用（MIT）。`dsh/` 里的第三方 bundle 沿用各自上游的许可证。
+`profiles/t480s-stable/assets/elyms/` 的 Elyms 图片和角色素材归原权利人，不随配置部分的
+MIT 声明重新授权。

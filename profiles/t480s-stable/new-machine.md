@@ -51,6 +51,10 @@ T480s 的完整配置按私有仓重建，至少包括这些主题：
   `topics/office/`、`topics/fontconfig/`、`topics/shell/` 等；
 - 其余本机专属配方与台账以私有仓为准。
 
+T480s 专属的 Elyms 主题、7 张壁纸、About 图标与 chibi 源图已放在
+[`assets/elyms/`](assets/elyms/)；它们不进入 ROG 四棵树。主题的完整安装、验证和回滚配方
+仍在私有仓。
+
 选用的公共能力包括 DSH、CJK fontconfig、Clash / CUHK VPN、cliamp、lazydocker、Papercraft
 图标与外观；它们的具体文件与版本以私有仓为准。T480s 的明确取舍：
 
@@ -81,4 +85,6 @@ T480s 的完整配置按私有仓重建，至少包括这些主题：
 - 私有仓执行 `scripts/machine-changes status`，应显示 `✓ 与基线一致`，台账无待填；
 - `hyprctl configerrors` 为空；`dsh-doctor` 与 `dsh-wakatime doctor` 通过；
 - About、屏保、壁纸与 Papercraft 图标符合私有仓当前配方；
+- Elyms 主题/壁纸和 About 图片可从本 profile 的 `assets/elyms/` 取用（`theme/` 对应
+  `~/.config/omarchy/themes/elyms/`，`branding/` 对应 `~/.config/omarchy/branding/`）；
 - 确认没有复制 ROG 的 `shell.json`、Rime 配置、voxtype 单元或 NVIDIA 包。
