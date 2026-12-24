@@ -1,14 +1,16 @@
 [Unit]
 Description=DeepSeek Harness web UI (headless dsh web)
 Documentation=https://github.com/deepseek-ai/deepseek-harness
-After=network.target
+After=network.target graphical-session.target
+PartOf=graphical-session.target
 
 [Service]
 Type=simple
 # The web UI takes its default workspace from here; the browser is opened
 # separately by ~/.local/bin/dsh-web-open (SUPER + D).
 WorkingDirectory=%h
-Environment=PATH=%h/.local/share/mise/shims:/usr/local/bin:/usr/bin:/bin
+Environment=PATH=%h/.local/share/mise/shims:/usr/local/bin:/usr/bin:/bin:%h/.local/bin
+Environment=OMARCHY_PATH=/usr/share/omarchy
 Environment=DSH_PERMISSION_MODE=danger-full-access
 
 # The printed URL carries a per-launch browser-trust token, so keep it: the
@@ -23,4 +25,4 @@ RestartSec=3
 TimeoutStopSec=15
 
 [Install]
-WantedBy=default.target
+WantedBy=graphical-session.target
