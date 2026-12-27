@@ -6,7 +6,7 @@
 #   1. makes sure something is listening on 127.0.0.1:3080 (starting the unit
 #      when nothing is),
 #   2. reads the newest browser-trust URL that `dsh web` printed,
-#   3. focuses an existing DSH window, or opens the URL as a web app.
+#   3. focuses an existing DSH Chrome app window, or opens the URL as a web app.
 set -uo pipefail
 
 port=${DSH_WEB_PORT:-3080}
@@ -54,17 +54,18 @@ fi
 url=$(fresh_url)
 [[ -z $url ]] && url="$root/"
 
-# Focus an already-open DSH window (web app or browser tab) instead of
-# stacking another one. A window left over from a server we just replaced is
-# still pointed at the old one, so only reuse a window when the server was
-# already up before this launch.
+# Focus an already-open DSH Chrome app window instead of stacking another one.
+# T480s: never focus a normal browser tab (adopted from the T460 local fix).
+# A window left over from a server we just replaced is still pointed at the old
+# one, so only reuse a window when the server was already up before this launch.
 if [[ ${started:-0} == 0 ]] && command -v hyprctl >/dev/null && command -v jq >/dev/null; then
-  # Prefer a web-app window (its own app id) over a plain browser tab, so a
-  # leftover DSH tab doesn't win over the real app window.
+  # The Chrome app window class is chrome-<localhost>__-Default. Normal browser
+  # windows use google-chrome/chromium; ignore them even if their tab title
+  # contains "DeepSeek Harness".
   address=$(hyprctl clients -j 2>/dev/null |
-    jq -r '[.[] | select(((.class // "") | test("deepseek"; "i")) or ((.title // "") | test("deepseek harness"; "i")))
-            | {address, browser: ((.class // "") == "chromium")}]
-           | sort_by(.browser) | .[0].address // empty')
+    jq -r '[.[] | select(((.class // "") | test("^(chrome|chromium)-"; "i")))
+            | select(((.class // "") | test("deepseek"; "i")) or ((.title // "") | test("deepseek harness"; "i")))
+            | .address] | .[0] // empty')
   if [[ -n $address ]]; then
     hyprctl dispatch focuswindow "address:$address" >/dev/null 2>&1 && exit 0
   fi

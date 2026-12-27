@@ -18,6 +18,7 @@ STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/clash-vpn"
 LOG="$STATE_DIR/clash-vpn.log"
 VPN_PIDFILE="/run/cuhk-vpn.pid"
 VPN_GATEWAY="${CUHKSZ_VPN_GATEWAY:-vpn.cuhk.edu.cn}"
+DNS_STATE="$STATE_DIR/dns.state"
 
 umask 077
 mkdir -p "$STATE_DIR"
@@ -38,6 +39,191 @@ notify() {
 
 is_active() { systemctl is-active --quiet "$UNIT"; }
 iface_up() { ip -o link show "$IFACE" >/dev/null 2>&1; }
+resolved_active() { systemctl is-active --quiet systemd-resolved.service; }
+
+uplink_iface() {
+  ip -4 route show default 2>/dev/null | awk '
+    $1 == "default" {
+      for (i = 1; i <= NF; i++) {
+        if ($i == "dev" && i < NF) { print $(i + 1); exit }
+      }
+    }'
+}
+
+# 配置里 dns.listen 的地址。Clash 的 fake-ip DNS 在 systemd-resolved 下
+# 不会自动被用到，所以开关脚本临时把默认出口的 DNS 指到这里。
+dns_listen() {
+  local listen
+  listen=$(awk '
+    /^dns:/ { in_dns = 1; next }
+    in_dns && /^[^[:space:]#]/ { exit }
+    in_dns && /^[[:space:]]+listen:/ { print $2; exit }
+  ' "$CONF")
+  listen=${listen%\"}
+  listen=${listen#\"}
+  listen=${listen%\'}
+  listen=${listen#\'}
+  case $listen in
+    '') return 1 ;;
+    0.0.0.0:*) printf '127.0.0.1:%s\n' "${listen#*:}" ;;
+    \[::\]:*) printf '[::1]:%s\n' "${listen##*:}" ;;
+    *:*) printf '%s\n' "$listen" ;;
+    *) return 1 ;;
+  esac
+}
+
+# resolvectl 的 "Link 3 (wlp61s0): 192.168.50.1" 里的服务器列表。
+dns_servers() {
+  resolvectl dns "$1" 2>/dev/null |
+    sed -n 's/^Link [0-9][0-9]* ([^)]*):[[:space:]]*//p' |
+    head -n 1
+}
+
+dns_save_state() {
+  ( umask 077; printf 'iface=%s\ndns=%s\n' "$1" "$2" > "$DNS_STATE" )
+}
+
+dns_read_state() {
+  DNS_STATE_IFACE=""
+  DNS_STATE_SERVERS=""
+  [[ -r $DNS_STATE ]] || return 1
+  local line
+  while IFS= read -r line; do
+    case $line in
+      iface=*) DNS_STATE_IFACE=${line#iface=} ;;
+      dns=*) DNS_STATE_SERVERS=${line#dns=} ;;
+    esac
+  done < "$DNS_STATE"
+  [[ -n $DNS_STATE_IFACE ]]
+}
+
+dns_on() {
+  if ! resolved_active; then
+    return 0
+  fi
+
+  local iface target cur
+  iface=$(uplink_iface) || {
+    echo "找不到默认出口接口，无法切换系统 DNS。" >&2
+    return 1
+  }
+  target=$(dns_listen) || {
+    echo "读不到 $CONF 的 dns.listen，无法切换系统 DNS。" >&2
+    return 1
+  }
+
+  cur=$(dns_servers "$iface")
+  # 已经指向 Clash 就什么都不做；服务被单独启停过时走这条幂等路径。
+  [[ $cur == *"$target"* ]] && return 0
+
+  if ! dns_save_state "$iface" "$cur"; then
+    echo "写不了 DNS 状态文件 $DNS_STATE，拒绝在无法恢复的情况下改 DNS。" >&2
+    return 1
+  fi
+  if ! sudo resolvectl dns "$iface" "$target"; then
+    echo "把 $iface 的 DNS 设为 $target 失败。" >&2
+    dns_restore force
+    return 1
+  fi
+  resolvectl flush-caches >/dev/null 2>&1 || true
+
+  cur=$(dns_servers "$iface")
+  if [[ $cur != *"$target"* ]]; then
+    echo "设置后校验失败：$iface 当前 DNS 为 ${cur:-空}，期望 $target。" >&2
+    dns_restore force
+    return 1
+  fi
+  echo "系统 DNS 已临时指向 Clash：$iface → $target"
+}
+
+# 把 dns_on 改掉的 DNS 收回来。只有当前仍指着 Clash 才恢复，避免覆盖
+# 用户在这期间手动改过的 DNS；状态文件里的原值用于 off 时精确还原。
+dns_restore() {
+  local force=${1:-}
+
+  if ! resolved_active; then
+    rm -f "$DNS_STATE"
+    return 0
+  fi
+
+  local iface orig target cur
+  if dns_read_state; then
+    iface=$DNS_STATE_IFACE
+    orig=$DNS_STATE_SERVERS
+    if ! ip -o link show "$iface" >/dev/null 2>&1; then
+      rm -f "$DNS_STATE"
+      return 0
+    fi
+
+    cur=$(dns_servers "$iface")
+    target=$(dns_listen 2>/dev/null || true)
+    # 网卡重新 DHCP、NM 重推 DNS 等情况：已经不是 Clash 在用了，清掉旧状态。
+    if [[ -z $force && -n $target && $cur != *"$target"* ]]; then
+      rm -f "$DNS_STATE"
+      return 0
+    fi
+
+    if [[ -n $orig ]]; then
+      local -a servers
+      read -r -a servers <<<"$orig"
+      if ! sudo resolvectl dns "$iface" "${servers[@]}"; then
+        echo "恢复 $iface 的原始 DNS 失败；可手动运行：sudo resolvectl dns $iface $orig" >&2
+        return 1
+      fi
+    else
+      if ! sudo resolvectl revert "$iface"; then
+        echo "无法 revert $iface 的 DNS；可手动运行：sudo resolvectl revert $iface" >&2
+        return 1
+      fi
+    fi
+    resolvectl flush-caches >/dev/null 2>&1 || true
+    rm -f "$DNS_STATE"
+    echo "系统 DNS 已恢复：$iface → ${orig:-系统默认}"
+    return 0
+  fi
+
+  # 没有状态文件时只处理明显的残留，不猜原始 DNS。
+  iface=$(uplink_iface) || return 0
+  target=$(dns_listen 2>/dev/null || true)
+  [[ -n $target ]] || return 0
+  cur=$(dns_servers "$iface")
+  if [[ $cur == *"$target"* ]]; then
+    if ! sudo resolvectl revert "$iface"; then
+      echo "系统 DNS 仍指向 Clash，自动 revert 失败；请手动运行：sudo resolvectl revert $iface" >&2
+      return 1
+    fi
+    resolvectl flush-caches >/dev/null 2>&1 || true
+    echo "清除无原始记录的 Clash DNS：$iface → 系统默认"
+  fi
+  return 0
+}
+
+dns_status_line() {
+  if ! resolved_active; then
+    printf 'DNS     systemd-resolved 未运行\n'
+    return 0
+  fi
+
+  local iface target cur
+  iface=$(uplink_iface) || {
+    printf 'DNS     找不到默认出口接口\n'
+    return 0
+  }
+  cur=$(dns_servers "$iface")
+  target=$(dns_listen 2>/dev/null || true)
+
+  if [[ -n $target && $cur == *"$target"* ]]; then
+    if is_active; then
+      printf 'DNS     系统 → Clash（%s）\n' "$target"
+    else
+      printf 'DNS     ⚠ %s 仍指向 Clash（%s），跑 clash-vpn doctor\n' "$iface" "$target"
+    fi
+  elif is_active; then
+    printf 'DNS     ⚠ %s 仍用 %s（未指向 Clash）\n' "$iface" "${cur:-空}"
+  else
+    printf 'DNS     %s → %s\n' "$iface" "${cur:-空}"
+  fi
+}
 
 secret() {
   [[ -r $CONF ]] || return 1
@@ -143,6 +329,7 @@ do_status() {
   else
     printf 'TUN     %s 未建立\n' "$IFACE"
   fi
+  dns_status_line
   if all=$(api /proxies 2>/dev/null); then
     now=$(jq -r '.proxies.GLOBAL.now // empty' <<<"$all" 2>/dev/null)
     if [[ -n $now ]]; then
@@ -160,6 +347,11 @@ do_on() {
   if is_active; then
     if iface_up; then
       echo "已经开着（$IFACE）。"
+      if ! dns_on; then
+        echo "系统 DNS 仍未指向 Clash，浏览器可能打不开外网。" >&2
+        notify "DNS 未切换"
+        return 1
+      fi
       notify "已经开着（$IFACE）"
     else
       echo "服务在跑但 $IFACE 没起来，看：clash-vpn log" >&2
@@ -190,6 +382,12 @@ do_on() {
   fi
   sleep 0.5
   select_default_group
+  if ! dns_on; then
+    echo "系统 DNS 切换失败，停止 Clash，避免出现代理开着但解析不通。" >&2
+    sudo systemctl stop "$UNIT" >/dev/null 2>&1 || true
+    notify "DNS 切换失败，已停止"
+    return 1
+  fi
   echo
   do_status
   notify "已连接（$IFACE，全局）"
@@ -197,12 +395,22 @@ do_on() {
 
 do_off() {
   if ! is_active; then
+    if ! dns_restore; then
+      echo "DNS 残留还没有恢复；处理后再试：clash-vpn doctor" >&2
+      return 1
+    fi
     if iface_up; then
       echo "服务已停但 $IFACE 还留着，跑：clash-vpn doctor" >&2
       return 1
     fi
     echo "当前未运行。"
     return 0
+  fi
+  echo "恢复系统 DNS …"
+  if ! dns_restore; then
+    echo "系统 DNS 还未收回；为避免断网，先不停止 Clash。" >&2
+    notify "DNS 恢复失败"
+    return 1
   fi
   echo "停止 $UNIT …"
   sudo systemctl stop "$UNIT" || { echo "停止失败" >&2; notify "停止失败"; return 1; }
@@ -265,6 +473,34 @@ do_doctor() {
     if [[ $n -gt 0 ]]; then
       echo "-- 清掉了 $n 条指向 table 2022 的残留 ip rule"
     fi
+  fi
+
+  echo "== DNS =="
+  if resolved_active; then
+    local up current target
+    if up=$(uplink_iface); then
+      current=$(dns_servers "$up")
+      target=$(dns_listen 2>/dev/null || true)
+      printf '  出口 %s，系统 DNS %s\n' "$up" "${current:-空}"
+      [[ -n $target ]] && printf '  Clash DNS %s\n' "$target"
+      if is_active; then
+        if [[ -n $target && $current != *"$target"* ]]; then
+          echo "-- 系统 DNS 未指向 Clash，重新切换"
+          dns_on || echo "  切换失败；看上面的错误。" >&2
+        fi
+      else
+        if [[ -n $target && $current == *"$target"* ]]; then
+          echo "-- 服务未运行但 DNS 仍指向 Clash，恢复"
+          dns_restore || echo "  恢复失败；看上面的错误。" >&2
+        else
+          dns_restore >/dev/null 2>&1 || true
+        fi
+      fi
+    else
+      echo "  找不到默认出口接口"
+    fi
+  else
+    echo "  systemd-resolved 未运行，没有需要切换的系统 DNS"
   fi
 
   echo "== 配置语法 =="
