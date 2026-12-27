@@ -93,6 +93,7 @@ do_connect() {
     --authgroup="$GROUP" \
     --user="$user" \
     --script=/etc/vpnc/vpnc-script \
+    --reconnect-timeout=60 \
     --pid-file="$PIDFILE" \
     --background \
     "$GATEWAY"

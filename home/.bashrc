@@ -18,5 +18,5 @@ source "$OMARCHY_PATH/default/bash/rc"
 ~/文档/deepseek-harness/default-workspace/scripts/machine-changes whisper
 
 # 宝可梦像素风终端显示（-r随机，-s 闪光）
-pokemon-colorscripts -r 
+command -v pokemon-colorscripts >/dev/null 2>&1 && pokemon-colorscripts -r
 . "$HOME/.cargo/env"
