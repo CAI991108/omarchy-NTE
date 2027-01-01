@@ -26,8 +26,8 @@ importers:
         specifier: 1.9.116
         version: 1.9.116
       dsh-mattpocock-skills-deck:
-        specifier: 1.9.0-beta.33
-        version: 1.9.0-beta.33
+        specifier: file:../../local-plugins/dsh-mattpocock-skills-deck-1.9.0-beta.33.gitea.4.tgz
+        version: file:../../local-plugins/dsh-mattpocock-skills-deck-1.9.0-beta.33.gitea.4.tgz
       omaseek-music:
         specifier: ^0.2.6
         version: 0.2.6
@@ -90,8 +90,9 @@ packages:
     engines: {node: '>=22'}
     hasBin: true
 
-  dsh-mattpocock-skills-deck@1.9.0-beta.33:
-    resolution: {integrity: sha512-XQjjdyEqhTiFoaUN5KG5bXkYwAFwUdq10K+v1KMczuRUi4ErUbOZVp8gZ4Zp7P6up5N6DXrKa/SBX0oMtUemKg==}
+  dsh-mattpocock-skills-deck@file:../../local-plugins/dsh-mattpocock-skills-deck-1.9.0-beta.33.gitea.4.tgz:
+    resolution: {integrity: sha512-X1nVMRvonyRDZvd96gKVmFSWDUixfL6dCnWzuDJDjzNi0rp5lXtondTb6pRUS6fWQLbt74LAvQ5JMRCNviJ3YA==, tarball: file:../../local-plugins/dsh-mattpocock-skills-deck-1.9.0-beta.33.gitea.4.tgz}
+    version: 1.9.0-beta.33.gitea.4
     engines: {dsh: '>=0.2.0-rc.2'}
 
   dsh-plugin-update@0.18.39:
@@ -143,7 +144,7 @@ snapshots:
 
   dsh-log@0.4.1: {}
 
-  dsh-mattpocock-skills-deck@1.9.0-beta.33:
+  dsh-mattpocock-skills-deck@file:../../local-plugins/dsh-mattpocock-skills-deck-1.9.0-beta.33.gitea.4.tgz:
     dependencies:
       dsh-log: 0.4.1
       dsh-plugin-update: 0.18.39

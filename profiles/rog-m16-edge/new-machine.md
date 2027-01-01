@@ -271,6 +271,8 @@ EOF
 - 新机器：`dsh` 登录 → `cd ~/.dsh/profiles/web && pnpm install --frozen-lockfile` →
   `bin/dsh-doctor` 全绿。
   可选的每日体检（带 latest/next 前瞻）按 ledger `topics/dsh-health/install.sh` 安装。
+- 需要 Gitea/Forgejo 工作区时，额外装 `gt` 1.2.0 并 `gt auth login`；实例、用户名和
+  令牌只留在机器上。步骤、tarball 与版本见 [`dsh/README.md`](../../dsh/README.md)。
 
 ### 3.5 语音、主题与壁纸
 

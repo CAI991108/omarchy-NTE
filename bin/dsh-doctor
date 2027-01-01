@@ -220,10 +220,13 @@ def check_patches(profile_dir: Path, done: subprocess.CompletedProcess[str] | No
 def lock_versions(lock_path: Path) -> dict[str, str]:
     """从 pnpm-lock v9 的根 importer（`importers:` 下的 `.`）读 {包名: 锁定版本}。
 
-    只认这一段——`packages:` / `snapshots:` 里的同名条目是另一回事。版本里的
-    `(patch_hash=…)` 后缀在这里去掉，才好和装上的 package.json 对比。
+    版本号以 importer 为准；`packages:` / `snapshots:` 里的同名条目平时不参与。
+    `file:` 依赖在 importer 里记的是路径，不是版本；这种条目改从 `packages:` 段
+    的 `name@file:…` 条目取它自己的 `version:` 字段。版本里的 `(patch_hash=…)`
+    后缀在这里去掉，才好和装上的 package.json 对比。
     """
-    versions: dict[str, str] = {}
+    importer_versions: dict[str, str] = {}
+    package_versions: dict[str, str] = {}
     section = ""
     importer = ""
     in_deps = False
@@ -235,6 +238,13 @@ def lock_versions(lock_path: Path) -> dict[str, str]:
         line = raw.strip()
         if indent == 0:
             section, importer, in_deps, current = line.rstrip(":"), "", False, ""
+            continue
+        if section == "packages":
+            if indent == 2 and line.endswith(":"):
+                current = line[:-1].strip("'\"")
+            elif current and indent == 4 and line.startswith("version:"):
+                value = line.split(":", 1)[1].strip().strip("'\"")
+                package_versions[current] = value.split("(")[0]
             continue
         if section != "importers":
             continue
@@ -251,7 +261,15 @@ def lock_versions(lock_path: Path) -> dict[str, str]:
             continue
         if in_deps and current and indent == 8 and line.startswith("version:"):
             value = line.split(":", 1)[1].strip().strip("'\"")
-            versions[current] = value.split("(")[0]
+            importer_versions[current] = value.split("(")[0]
+    versions: dict[str, str] = {}
+    for name, value in importer_versions.items():
+        if value.startswith("file:"):
+            actual = package_versions.get(f"{name}@{value}")
+            if actual:
+                versions[name] = actual
+                continue
+        versions[name] = value
     return versions
 
 

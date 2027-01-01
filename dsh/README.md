@@ -1,7 +1,8 @@
 # DSH 配置（AI 界面）
 
 `~/.dsh` 是 DeepSeek Harness（DSH）的配置根。这里保存的是本机正在用的
-**web profile** 和两个**本地插件**，用于在新机器上还原同一套界面。
+**web profile**、两个**本地插件**和一份随 profile 分发的 **deck Gitea 增强版**，
+用于在新机器上还原同一套界面。
 
 ## 目录布局
 
@@ -17,9 +18,12 @@ dsh/
 │   ├── pnpm-workspace.yaml  # patchedDependencies + 版本豁免
 │   ├── pnpm-lock.yaml       # 锁文件（保证依赖版本可复现）
 │   └── patches/             # 对第三方包的补丁
-└── plugins/                 # → 复制到 ~/.dsh/plugins
-    ├── dsh-brand-cover/
-    └── dsh-effort-slider/
+├── plugins/                 # → 复制到 ~/.dsh/plugins
+│   ├── dsh-brand-cover/
+│   └── dsh-effort-slider/
+└── local-plugins/           # → 复制到 ~/.dsh/local-plugins
+    ├── README.md
+    └── dsh-mattpocock-skills-deck-1.9.0-beta.33.gitea.4.tgz
 ```
 
 ## 与真实的 `~/.dsh` 的差别
@@ -29,11 +33,13 @@ dsh/
 | `node_modules/` | **不跟踪**（体积大、可由锁文件重建） |
 | `.plugin-manager/` | **不跟踪**（运行时状态） |
 | `link:` 依赖 | 已从绝对路径 `/home/<用户>/.dsh/...` 改为 **相对路径** `../../plugins/...` |
+| `file:` 依赖 | deck 增强版 tarball 收在 `dsh/local-plugins/`，profile 用相对 `file:../../local-plugins/...`；不写绝对家目录路径 |
 
 ## 取用
 
-仓库没有整树安装脚本。把需要的 `dsh/profiles/web/` 与 `dsh/plugins/` 复制到 `~/.dsh/`
-（先比较/备份），再在 `~/.dsh/profiles/web` 安装依赖：
+仓库没有整树安装脚本。把需要的 `dsh/profiles/web/`、`dsh/plugins/` 与
+`dsh/local-plugins/` 复制到 `~/.dsh/`（先比较/备份），再在 `~/.dsh/profiles/web`
+安装依赖：
 
 ```bash
 cd ~/.dsh/profiles/web && pnpm install --frozen-lockfile
@@ -44,14 +50,17 @@ cd ~/.dsh/profiles/web && pnpm install --frozen-lockfile
 ## 复现要点
 
 - **版本**：本机跑 DSH `0.3.0-rc.2`（系统包 `deepseek-dsh`，`/usr/bin/dsh`）；第三方插件按精确版本钉在 `package.json` / `pnpm-lock.yaml`
-  （`dsh-better-sidebar 0.35.1`、`dsh-cost-meter 1.9.116`、`dsh-mattpocock-skills-deck 1.9.0-beta.33`、
-  `omaseek-pixel 0.2.2`、`omaseek-themes 0.3.3`）。两个本地插件声明 `engines.dsh >=0.3.0-rc.1 <0.4.0`；
+  （`dsh-better-sidebar 0.35.1`、`dsh-cost-meter 1.9.116`、
+  `dsh-mattpocock-skills-deck 1.9.0-beta.33.gitea.4`（本地增强版，见 `local-plugins/`）、
+  `omaseek-pixel 0.2.2`、`omaseek-themes 0.3.3`）。两个本地插件声明
+  `engines.dsh >=0.3.0-rc.1 <0.4.0`，deck 增强版声明 `engines.dsh >=0.2.0-rc.2`；
   patch 层引用的 id（`ui-chat`、`ui-theme`、`permission`…）全部存在。
 - **升级注意**：DSH 一换版本，声明跟不上的第三方插件会被 `dsh: skipping profile bundle` 静默跳过，
   跑 `bin/dsh-doctor` 能看见；但**客户端 API 变化它看不到**——0.3 移除了
   `remote.session.modelCatalog()`，`dsh-effort-slider` 因此整块模型位失效（目录永远加载失败），
   现已迁到和 `/model` 弹窗共用的 `ctx.modelDirectories`；以后升 DSH 记得在浏览器里目测两个本地插件。
-- **路径相对**：两个本地插件用 `link:../../plugins/...`，在仓库内和复制到 `~/.dsh` 都成立。
+- **路径相对**：两个本地插件用 `link:../../plugins/...`，deck 增强版用
+  `file:../../local-plugins/...`，在仓库内和复制到 `~/.dsh` 都成立。
 - **依赖可复现**：`pnpm-lock.yaml` 锁住整棵依赖树。锁文件与当前 pnpm 配置不匹配
   （`ERR_PNPM_LOCKFILE_CONFIG_MISMATCH`）时回落到 `--no-frozen-lockfile` 并明确警告：
   锁文件被规范化，包版本未变。
@@ -59,6 +68,19 @@ cd ~/.dsh/profiles/web && pnpm install --frozen-lockfile
   `patchedDependencies` 应用。
 - **Windows 桌面版同样可用**：profile 名从 `web` 换成 `desktop`、装一次依赖即可——
   这些插件都是纯客户端模块，不依赖 Linux 桌面组件。
+
+## deck 的 Gitea 后端
+
+官方 `dsh-mattpocock-skills-deck@1.9.0-beta.33` 没有 Gitea 后端。本仓的 profile 用
+[`local-plugins/dsh-mattpocock-skills-deck-1.9.0-beta.33.gitea.4.tgz`](local-plugins/dsh-mattpocock-skills-deck-1.9.0-beta.33.gitea.4.tgz)，
+是基于上游 PR #1952 的本地增强版；增强点、依赖与 tarball 指纹见
+[`local-plugins/README.md`](local-plugins/README.md)。
+
+需要 Gitea/Forgejo 后端时另装 `gt` 1.2.0 并执行 `gt auth login`；Gitea 服务器要求
+28+。实例、用户名和令牌只留在机器上（`~/.config/gitea-cli/` 与系统 keyring），
+不入库。该增强版在 T480s 的 DSH `0.3.0-rc.1` 上验证（Gitea 28.5.0、`gt` 1.2.0）；
+ROG 当前的 DSH `0.3.0-rc.2` 未复测。上游 PR 合并并发布后，先核对官方版是否包含
+这些修补，再替换本包；未验证前保留 tarball。
 
 ## 静默启动
 
@@ -81,6 +103,8 @@ URL 带一次性 browser-trust token，写在 `~/.local/state/dsh-web/server.log
 
 - **模型 provider**：`cordis.patch.yml` 里默认 `deepseek-account`（登录态）。
   若改用 API key，把它换成 `deepseek-official`，否则新会话取不到模型。
+- **Gitea 后端**：除 profile 依赖外，每台机器还要装 `gt` 1.2.0 并 `gt auth login`；
+  `~/.config/gitea-cli/` 与系统 keyring 里的凭据不随仓库走。
 - 仓库包含 systemd 单元文件（`config/systemd/user/`），复制后**不会自动 enable**；
   要不要开机自启由你决定：`systemctl --user enable dsh-web.service`。
 - 本目录记录的是**界面配置**，与 `config/`（桌面配置）互不影响。

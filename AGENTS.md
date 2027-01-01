@@ -88,8 +88,10 @@ copy the live `git/config` back into the repo.
 
 ## DSH
 
-`dsh/` mirrors `~/.dsh` so the profile's relative `link:../../plugins/...` specs resolve
-after copying. Install the profile's dependencies manually with
+`dsh/` mirrors `~/.dsh` so the profile's relative `link:` and `file:` specs resolve
+after copying. The deck Gitea enhancement needs `gt` 1.2.0 and `gt auth login` on each
+machine; the instance, user, and token stay local. Install the profile's dependencies
+manually with
 `cd ~/.dsh/profiles/web && pnpm install --frozen-lockfile`; there is no automatic step.
 The model provider in
 `cordis.patch.yml` defaults to `deepseek-account` (the logged-in flow) — switching to an

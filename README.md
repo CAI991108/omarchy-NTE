@@ -40,7 +40,8 @@
 ## DSH 特制主题皮肤
 
 - Hyprland是 `Catppuccin` + `娜娜莉`，DSH端是`像素星野` + `蓝色大肥鱼`。
-- `dsh/` 内含 `web` profile：插件（像素封面、推理滑轨）加六个第三方包。
+- `dsh/` 内含 `web` profile：插件（像素封面、推理滑轨）加六个第三方包；其中
+  `dsh-mattpocock-skills-deck` 用随包的 Gitea/Forgejo 增强版（`dsh/local-plugins/`）。
 
 <p align="center">
   <img src="assets/dsh/cover-a.webp" alt="DSH 新会话：像素星野、蓝色大肥鱼、哦鲸鲸徽章" width="100%">
@@ -59,7 +60,7 @@
 | **四档推理滑轨** | `dsh-effort-slider`（本地） | 替换模型卡片的「推理等级」菜单：拖动换档、扫光 + 星点两层 `transform` 动画、键盘可聚焦 |
 | **Omarchy 配色** | `omaseek-themes` | 把 omarchy.org 首页的 22 套配色逐套移植成 DSH 的 32 个 design token |
 | **侧栏小玩意** | `omaseek-music`、`dsh-cost-meter` | 常驻音乐卡片；今日花费、余额与峰谷价倒计时 |
-| **右侧栏与 skills** | `dsh-better-sidebar`、`dsh-mattpocock-skills-deck` | 文件树、编辑器、任务、侧边对话收进右栏；ISSUE 与 map 管理 |
+| **右侧栏与 skills** | `dsh-better-sidebar`、`dsh-mattpocock-skills-deck`（Gitea 增强版） | 文件树、编辑器、任务、侧边对话收进右栏；ISSUE 与 map 管理，支持 GitHub / GitLab / Gitea |
 
 <p align="center">
   <img src="assets/dsh/fish.webp" alt="像素大肥鱼头像" width="53">
